@@ -53,7 +53,6 @@ import CollabRequestDetail from './pages/CollabRequestDetail'
 import MyCollabRequests from './pages/MyCollabRequests'
 import AddBusinessFlow from './components/AddBusinessFlow'
 import OAuthConsent from './pages/OAuthConsent'
-import Pricing from './pages/Pricing'
 import GetStarted from './pages/GetStarted'
 import PasswordRequirements from './components/PasswordRequirements'
 import SupportFooter from './components/SupportFooter'
@@ -99,9 +98,6 @@ const [authChecked, setAuthChecked] = useState(false)
 const [authSplashDone, setAuthSplashDone] = useState(false)
 const [showDailySplash, setShowDailySplash] = useState(false)
 const [showWelcomeSplash, setShowWelcomeSplash] = useState(false)
-const [requiresCheckout, setRequiresCheckout] = useState(false)
-const [checkoutStatusLoading, setCheckoutStatusLoading] = useState(true)
-const [billingSuccessPending, setBillingSuccessPending] = useState(() => window.location.pathname === '/billing/success')
 const splashStartRef = useRef(null)
 const authStartRef = useRef(null)
 const DAILY_SPLASH_KEY = 'gabspace_splash_last_shown'
@@ -178,7 +174,7 @@ const WELCOME_SPLASH_MS = 2600
   // only — employees can't reach Money, so the tour covers them instead.
   useEffect(() => {
     if (window.location.pathname === '/welcome') window.history.replaceState({}, '', '/')
-    if (!session || !businessSpaceId || requiresCheckout || !userRole || userRole === 'client') {
+    if (!session || !businessSpaceId || !userRole || userRole === 'client') {
       queueMicrotask(() => setOnboarding(null))
       return
     }
@@ -193,7 +189,7 @@ const WELCOME_SPLASH_MS = 2600
       if (data && !data.onboarding_intro_seen && tour && !tour.tour_completed) setTourActive(true)
       setOnboarding(isManager && data && !data.onboarding_completed ? { startMinimized: !!data.onboarding_intro_seen } : null)
     })
-  }, [session, businessSpaceId, userRole, requiresCheckout])
+  }, [session, businessSpaceId, userRole])
 
   function finishTour() {
     setTourActive(false)
@@ -229,60 +225,6 @@ const WELCOME_SPLASH_MS = 2600
       .maybeSingle()
       .then(({ data }) => setIsPlatformAdmin(!!data?.is_platform_admin))
   }, [session])
-
-  // Mandatory-checkout gate for brand-new self-serve owners (see the
-  // 20260730130000 migration) — invited teammates and grandfathered
-  // pre-Stripe accounts have requires_checkout=false and skip this.
-  useEffect(() => {
-    if (!session) { queueMicrotask(() => { setRequiresCheckout(false); setCheckoutStatusLoading(false) }); return }
-    queueMicrotask(() => setCheckoutStatusLoading(true))
-    supabase
-      .from('user_settings')
-      .select('requires_checkout')
-      .eq('user_id', session.user.id)
-      .maybeSingle()
-      .then(({ data }) => {
-        setRequiresCheckout(!!data?.requires_checkout)
-        setCheckoutStatusLoading(false)
-      })
-  }, [session])
-
-  // Stripe redirects here after Checkout completes (see success_url in
-  // API/create-checkout-session.js). The webhook that actually flips
-  // requires_checkout to false runs async, so poll briefly instead of
-  // trusting it's already landed the instant we arrive.
-  useEffect(() => {
-    if (!billingSuccessPending || !session) return
-    let cancelled = false
-    let attempts = 0
-    const poll = () => {
-      if (cancelled) return
-      attempts += 1
-      supabase
-        .from('user_settings')
-        .select('requires_checkout')
-        .eq('user_id', session.user.id)
-        .maybeSingle()
-        .then(({ data }) => {
-          if (cancelled) return
-          if (!data?.requires_checkout) {
-            setRequiresCheckout(false)
-            setBillingSuccessPending(false)
-            window.history.replaceState({}, '', '/')
-          } else if (attempts < 12) {
-            setTimeout(poll, 1500)
-          } else {
-            // Webhook is taking unusually long — stop blocking on the splash
-            // and fall back to the normal mandatory-checkout gate, which the
-            // user can retry from.
-            setBillingSuccessPending(false)
-            window.history.replaceState({}, '', '/')
-          }
-        })
-    }
-    poll()
-    return () => { cancelled = true }
-  }, [billingSuccessPending, session])
 
   // Picks a fallback if the given business is archived (e.g. archived by a
   // co-owner in another session) — the active business_space_id should
@@ -618,9 +560,6 @@ function renderPage() {
         if (workspaceLoading) return null
         return <Settings key={businessSpaceId} {...pageProps} onNavigate={setCurrentPage} />
 
-      case 'pricing':
-        return isOwnerOrAdmin ? <Pricing {...pageProps} onNavigate={setCurrentPage} /> : <AccessDenied />
-
       case 'admin':
         return isPlatformAdmin ? <AdminPanel {...pageProps} /> : <AccessDenied />
       case 'packages':
@@ -738,7 +677,7 @@ function renderPage() {
     )
   }
 
-// Login screen — account creation (with plan/checkout built in) lives on
+// Login screen — account creation lives on
   // the dedicated GetStarted flow instead, reached via /get-started (the
   // marketing site's "Get started" links there directly) or the "Sign up"
   // link below.
@@ -843,20 +782,8 @@ function renderPage() {
     )
   }
 
-  if (billingSuccessPending) {
-    return <SplashScreen tagline="confirming your subscription…" />
-  }
-
-  if (checkoutStatusLoading) {
-    return <SplashScreen tagline="loading your space…" />
-  }
-
-  if (requiresCheckout) {
-    return <Pricing session={session} mandatory onLogout={handleLogout} />
-  }
-
   // OAuth consent for MCP clients (Claude connector). Sits after the login
-  // and checkout gates so an unpaid or signed-out user handles those first;
+  // gate so a signed-out user signs in first;
   // nothing before this point rewrites the URL, so authorization_id survives.
   if (window.location.pathname === '/oauth/consent') {
     return <OAuthConsent session={session} />

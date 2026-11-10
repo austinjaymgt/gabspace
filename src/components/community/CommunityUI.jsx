@@ -3,7 +3,7 @@ import { Icon } from '../Icon'
 import Modal from '../Modal'
 import { tagLabel } from '../../utils/communityTaxonomy'
 import { pickIndex } from '../../utils/communityHelpers'
-import { primaryButtonStyle, secondaryButtonStyle } from './communityStyles'
+import { secondaryButtonStyle } from './communityStyles'
 import './community.css'
 
 // Small shared components for the Community pages. The warm Community look
@@ -164,25 +164,17 @@ export function ErrorText({ children }) {
   return <div style={{ fontSize: t.fontSizes.sm, color: t.colors.danger }}>{children}</div>
 }
 
-// Shown to signed-in non-members who try to post or respond. Only owners/
-// co-owners can reach Pricing, so everyone else is pointed at their owner.
-export function UpgradePrompt({ isOpen, onClose, onNavigate, userRole }) {
-  const canUpgrade = ['owner', 'co-owner'].includes(userRole)
+// Shown to signed-in users who can't post as any business — gabspace is free,
+// so that's only employees/clients (posting is for owners and co-owners).
+export function UpgradePrompt({ isOpen, onClose }) {
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Members only" size="sm">
+    <Modal isOpen={isOpen} onClose={onClose} title="Owners post here" size="sm">
       <p style={{ fontSize: t.fontSizes.md, color: t.colors.textSecondary, margin: 0, lineHeight: 1.5 }}>
-        Anyone can browse the board, but posting requests and responding to them is part of an active gabspace membership.
+        Anyone can browse the board. Posting requests and responding to them is done by a business's owner or co-owner.
       </p>
-      {canUpgrade ? (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-          <button onClick={onClose} style={secondaryButtonStyle}>Not now</button>
-          <button className="gs-cm-button" onClick={() => { onClose(); onNavigate?.('pricing') }} style={primaryButtonStyle()}>View plans</button>
-        </div>
-      ) : (
-        <p style={{ fontSize: t.fontSizes.sm, color: t.colors.textTertiary, margin: 0 }}>
-          Ask the owner of your business about membership.
-        </p>
-      )}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+        <button onClick={onClose} style={secondaryButtonStyle}>Got it</button>
+      </div>
     </Modal>
   )
 }

@@ -5,17 +5,10 @@ import { Icon } from '../components/Icon'
 import Toggle from '../components/Toggle'
 import { MODULE_DEFS, MODULE_DATA_TABLES, getModules, loadModules, setModules as persistModules, toggleModuleState } from '../utils/businessModules'
 import RoleBadge from '../components/RoleBadge'
-import { cancelSubscription, resumeSubscription } from '../utils/checkout'
+import { cancelSubscription } from '../utils/checkout'
 import PasswordRequirements, { unmetPasswordRequirement } from '../components/PasswordRequirements'
 import { DirectoryListingSettings, TagAlertsSettings } from '../components/community/CommunitySettings'
 import ConnectedApps from '../components/ConnectedApps'
-
-const PLAN_LABELS = {
-  business: 'Business (1 business)',
-  duo: 'Duo (2 businesses)',
-  studio: 'Studio (3 businesses)',
-  enterprise: 'Enterprise (uncapped)',
-}
 
 function SectionCard({ title, subtitle, titleColor, borderColor, defaultOpen = false, children }) {
   const [open, setOpen] = useState(defaultOpen)
@@ -110,13 +103,11 @@ export default function Settings({ session, businessSpaceId, userRole, onBusines
     logo_url: '',
     display_name: '',
     job_title: '',
-    plan: 'business',
     orbi_window_days: 3,
   })
   // Business name as last saved — logo changes save this, not whatever is
   // currently typed in the (unsaved) name field.
   const [savedBusinessName, setSavedBusinessName] = useState('')
-  const [isFounder, setIsFounder] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [saveError, setSaveError] = useState(null)
@@ -141,10 +132,9 @@ export default function Settings({ session, businessSpaceId, userRole, onBusines
   const [archiving, setArchiving] = useState(false)
   const [archiveError, setArchiveError] = useState(null)
 
-  // Subscription (cancel / resume)
+  // Legacy paid subscription — kept only so anyone still billed can cancel.
   const [subscription, setSubscription] = useState(null)
   const [canceling, setCanceling] = useState(false)
-  const [resuming, setResuming] = useState(false)
   const [subscriptionError, setSubscriptionError] = useState(null)
 
   // Modules
@@ -210,8 +200,7 @@ export default function Settings({ session, businessSpaceId, userRole, onBusines
   function applySettings(data) {
     if (!data) return
     setSettings(data)
-    setForm(prev => ({ ...prev, first_name: data.first_name || '', plan: data.plan || 'business', orbi_window_days: data.orbi_window_days || 3 }))
-    setIsFounder(!!data.is_founder)
+    setForm(prev => ({ ...prev, first_name: data.first_name || '', orbi_window_days: data.orbi_window_days || 3 }))
   }
 
   function applyBusinessIdentity(identity) {
@@ -264,7 +253,7 @@ export default function Settings({ session, businessSpaceId, userRole, onBusines
   }
 
   async function handleCancelSubscription() {
-    if (!window.confirm("Cancel your subscription? You'll keep access through the end of your current billing period, then it stops — nothing is deleted.")) return
+    if (!window.confirm("Cancel your old paid subscription? gabspace is free now, so you keep full access and nothing is deleted.")) return
     setCanceling(true)
     setSubscriptionError(null)
     try {
@@ -274,18 +263,6 @@ export default function Settings({ session, businessSpaceId, userRole, onBusines
       setSubscriptionError(err.message)
     }
     setCanceling(false)
-  }
-
-  async function handleResumeSubscription() {
-    setResuming(true)
-    setSubscriptionError(null)
-    try {
-      await resumeSubscription({ userId })
-      await refreshSubscription()
-    } catch (err) {
-      setSubscriptionError(err.message)
-    }
-    setResuming(false)
   }
 
   async function handleSave() {
@@ -480,7 +457,7 @@ export default function Settings({ session, businessSpaceId, userRole, onBusines
               <span style={{ fontSize: t.fontSizes.xs, color: t.colors.textTertiary }}>Only owners and co-owners can change the business name</span>
             )}
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '16px' }}>
+          <div className="m-grid-1" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '16px' }}>
             <div style={fieldStyle}>
               <label style={labelStyle}>Display name</label>
               <input style={inputStyle} placeholder="e.g. Alex Rivera" value={form.display_name} onChange={e => setForm({ ...form, display_name: e.target.value })} />
@@ -732,64 +709,6 @@ export default function Settings({ session, businessSpaceId, userRole, onBusines
               )
             )}
           </div>
-          {/* The subscription belongs to the signed-in user, not the active
-              business — show it whenever they have one, whatever their role here. */}
-          {(isOwnerOrAdmin || subscription) && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', flexWrap: 'wrap', padding: '14px 16px', backgroundColor: t.colors.bg, borderRadius: t.radius.md }}>
-            <div>
-              <div style={{ fontSize: t.fontSizes.sm, fontWeight: '500', color: t.colors.textSecondary, marginBottom: '4px' }}>Plan</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: t.fontSizes.base, fontWeight: '600', color: t.colors.textPrimary }}>
-                  {PLAN_LABELS[form.plan] || form.plan}
-                </span>
-                {isFounder && (
-                  <span style={{ fontSize: t.fontSizes.xs, fontWeight: '600', color: t.colors.primary, backgroundColor: t.colors.primaryLight, padding: '2px 8px', borderRadius: t.radius.full }}>
-                    Founder pricing
-                  </span>
-                )}
-              </div>
-              <span style={{ fontSize: t.fontSizes.xs, color: t.colors.textTertiary }}>
-                Controls how many business spaces you can create.
-              </span>
-              {subscription?.cancel_at_period_end && (
-                <div style={{ fontSize: t.fontSizes.xs, color: t.colors.danger, marginTop: '6px', fontWeight: '500' }}>
-                  {subscription.current_period_end
-                    ? `Cancels on ${new Date(subscription.current_period_end).toLocaleDateString()}`
-                    : 'Cancels at the end of the billing period'}
-                </div>
-              )}
-            </div>
-            <div style={{ display: 'flex', gap: '8px' }}>
-              {subscription?.cancel_at_period_end && (
-                <button
-                  onClick={handleResumeSubscription}
-                  disabled={resuming}
-                  style={{
-                    padding: '10px 20px', borderRadius: t.radius.full,
-                    border: `1px solid ${t.colors.border}`,
-                    backgroundColor: t.colors.bgCard, color: t.colors.textPrimary,
-                    fontSize: t.fontSizes.sm, fontWeight: '600', cursor: resuming ? 'not-allowed' : 'pointer', fontFamily: t.fonts.sans, whiteSpace: 'nowrap',
-                    opacity: resuming ? 0.6 : 1,
-                  }}
-                >
-                  {resuming ? 'Resuming…' : 'Resume subscription'}
-                </button>
-              )}
-              {onNavigate && isOwnerOrAdmin && (
-                <button
-                  onClick={() => onNavigate('pricing')}
-                  style={{
-                    padding: '10px 20px', borderRadius: t.radius.full, border: 'none',
-                    backgroundColor: t.colors.primary, color: t.colors.textInverse,
-                    fontSize: t.fontSizes.sm, fontWeight: '600', cursor: 'pointer', fontFamily: t.fonts.sans, whiteSpace: 'nowrap',
-                  }}
-                >
-                  Change plan
-                </button>
-              )}
-            </div>
-          </div>
-          )}
           {subscriptionError && (
             <div style={{ padding: '10px 14px', borderRadius: t.radius.md, backgroundColor: t.colors.dangerLight, color: t.colors.danger, fontSize: t.fontSizes.sm }}>
               {subscriptionError}
@@ -837,7 +756,7 @@ export default function Settings({ session, businessSpaceId, userRole, onBusines
               <div>
                 <div style={{ fontSize: t.fontSizes.base, fontWeight: '500', color: t.colors.textPrimary, marginBottom: '4px' }}>Cancel subscription</div>
                 <div style={{ fontSize: t.fontSizes.sm, color: t.colors.textTertiary, maxWidth: '380px' }}>
-                  Keep access through the end of your current billing period, then it stops. You can resume anytime before then.
+                  gabspace is free now — this stops any remaining charges from your old paid plan. You keep full access.
                 </div>
               </div>
               <button
