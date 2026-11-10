@@ -144,7 +144,7 @@ export default function Assets({ businessSpaceId }) {
       <Modal isOpen={showForm} onClose={() => { setShowForm(false); setError(null) }} title="New Asset" size="lg">
         <div>
           {error && <div style={styles.error}>{error}</div>}
-          <div style={styles.formGrid}>
+          <div className="m-grid-1" style={styles.formGrid}>
             <div style={{ ...styles.field, gridColumn: 'span 2' }}>
               <label style={styles.label}>Asset name *</label>
               <input
@@ -233,7 +233,7 @@ export default function Assets({ businessSpaceId }) {
             </div>
 
             {editMode ? (
-              <div style={styles.formGrid}>
+              <div className="m-grid-1" style={styles.formGrid}>
                 <div style={styles.field}>
                   <label style={styles.label}>Category</label>
                   <select style={styles.input} value={editForm.category || ''} onChange={e => setEditForm({ ...editForm, category: e.target.value })}>

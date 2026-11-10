@@ -128,7 +128,7 @@ function EventForm({ clients, onSave, onCancel, saving, error, initial }) {
     <div style={{ backgroundColor: '#fff', borderRadius: '14px', padding: '28px', border: '1px solid #f0f0eb', marginBottom: '24px' }}>
       <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#1A1A2E', margin: '0 0 22px', fontFamily: t.fonts.heading }}>{initial ? 'Edit Event' : 'New Event'}</h3>
       {error && <div style={{ padding: '10px 14px', borderRadius: '8px', backgroundColor: 'var(--color-danger-light)', color: 'var(--color-danger)', fontSize: '13px', marginBottom: '16px' }}>{error}</div>}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '16px', marginBottom: '20px' }}>
+      <div className="m-grid-1" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '16px', marginBottom: '20px' }}>
         <div style={{ ...fStyles.field, gridColumn: 'span 2' }}>
           <label style={fStyles.label}>Event name *</label>
           <input style={fStyles.input} placeholder="e.g. Studio Open House" value={form.title} onChange={e => f('title', e.target.value)} />
@@ -286,7 +286,7 @@ function RunOfShow({ eventId, eventTitle, eventDate, venue, businessSpaceId }) {
 
       {showForm && (
         <div style={{ backgroundColor: '#fafaf8', borderRadius: '10px', padding: '16px', marginBottom: '16px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '12px', marginBottom: '12px' }}>
+          <div className="m-grid-1" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '12px', marginBottom: '12px' }}>
             <div style={{ ...fStyles.field, gridColumn: 'span 2' }}>
               <label style={fStyles.label}>Item title *</label>
               <input style={fStyles.input} placeholder="e.g. Guest Arrival, Dinner Service, Speeches" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} />
@@ -419,7 +419,7 @@ function Staffing({ eventId, businessSpaceId }) {
 
       {showForm && (
         <div style={{ backgroundColor: '#fafaf8', borderRadius: '10px', padding: '16px', marginBottom: '16px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '12px', marginBottom: '12px' }}>
+          <div className="m-grid-1" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '12px', marginBottom: '12px' }}>
             <div style={fStyles.field}>
               <label style={fStyles.label}>Role *</label>
               <input style={fStyles.input} placeholder="e.g. Event Coordinator, AV Tech, Greeter" value={form.role} onChange={e => setForm({ ...form, role: e.target.value })} />
@@ -457,7 +457,7 @@ function Staffing({ eventId, businessSpaceId }) {
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.3fr)', gap: '8px', padding: '6px 12px' }}>
+          <div className="m-table-head" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.3fr)', gap: '8px', padding: '6px 12px' }}>
             {['Role', 'Person', 'Status', ''].map(h => (
               <span key={h} style={{ fontSize: '11px', fontWeight: '600', color: '#8585A0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{h}</span>
             ))}
@@ -465,7 +465,7 @@ function Staffing({ eventId, businessSpaceId }) {
           {staff.map(s => {
             const st = STAFF_STATUSES[s.status]
             return (
-              <div key={s.id} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.3fr)', gap: '8px', padding: '10px 12px', backgroundColor: '#fafaf8', borderRadius: '8px', alignItems: 'center' }}>
+              <div key={s.id} className="m-table-row" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.3fr)', gap: '8px', padding: '10px 12px', backgroundColor: '#fafaf8', borderRadius: '8px', alignItems: 'center' }}>
                 <div>
                   <div style={{ fontSize: '13px', fontWeight: '600', color: '#1A1A2E' }}>{s.role}</div>
                   {s.notes && <div style={{ fontSize: '11px', color: '#8585A0' }}>{s.notes}</div>}
@@ -478,7 +478,7 @@ function Staffing({ eventId, businessSpaceId }) {
                   <option value="tentative">Tentative</option>
                   <option value="confirmed">Confirmed</option>
                 </select>
-                <button onClick={() => deleteStaff(s.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '12px', color: '#8585A0' }}>✕</button>
+                <button className="m-arrow" onClick={() => deleteStaff(s.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '12px', color: '#8585A0' }}>✕</button>
               </div>
             )
           })}
@@ -797,7 +797,7 @@ function ProposalGenerator({ event, onClose }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div style={{ backgroundColor: '#fafaf8', borderRadius: '10px', padding: '16px' }}>
             <div style={{ fontSize: '11px', fontWeight: '600', color: '#8585A0', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '12px' }}>Sender (you)</div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '10px' }}>
+            <div className="m-grid-1" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '10px' }}>
               <div style={fStyles.field}>
                 <label style={fStyles.label}>Your name</label>
                 <input style={fStyles.input} value={senderName} onChange={e => setSenderName(e.target.value)} placeholder="Your full name" />
@@ -829,7 +829,7 @@ function ProposalGenerator({ event, onClose }) {
             </div>
             <button onClick={addMilestone} style={{ fontSize: '12px', color: '#7C5CBF', fontWeight: '600', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>+ Add milestone</button>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 2fr)', gap: '10px' }}>
+          <div className="m-grid-1" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 2fr)', gap: '10px' }}>
             <div style={fStyles.field}>
               <label style={fStyles.label}>Investment total</label>
               <input style={fStyles.input} placeholder="e.g. $12,500" value={investment} onChange={e => setInvestment(e.target.value)} />

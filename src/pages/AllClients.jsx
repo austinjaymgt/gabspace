@@ -223,7 +223,7 @@ export default function Clients({ businessSpaceId }) {
       <Modal isOpen={showForm} onClose={() => { setShowForm(false); setError(null) }} title="New client" size="lg">
         <div>
           {error && <div style={styles.error}>{error}</div>}
-          <div style={styles.formGrid}>
+          <div className="m-grid-1" style={styles.formGrid}>
             <div style={styles.field}>
               <label style={styles.label}>Name *</label>
               <input style={styles.input} placeholder="Full name" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
@@ -346,7 +346,7 @@ export default function Clients({ businessSpaceId }) {
       >
         {selectedClient && (editMode ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}>
-            <div style={styles.formGrid}>
+            <div className="m-grid-1" style={styles.formGrid}>
               <div style={styles.field}>
                 <label style={styles.label}>Name *</label>
                 <input style={styles.input} value={editForm.name || ''} onChange={e => setEditForm({ ...editForm, name: e.target.value })} />
@@ -383,7 +383,7 @@ export default function Clients({ businessSpaceId }) {
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
             <div style={styles.detailAvatar}>{selectedClient.name.charAt(0).toUpperCase()}</div>
             {selectedClient.company && <p style={styles.detailCompany}>{selectedClient.company}</p>}
-            <div style={styles.detailGrid}>
+            <div className="m-grid-1" style={styles.detailGrid}>
               {selectedClient.email && (
                 <div style={styles.detailField}>
                   <div style={styles.detailFieldLabel}>Email</div>

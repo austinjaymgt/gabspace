@@ -686,7 +686,7 @@ export default function Invoices({ businessSpaceId }) {
             ))}
           </div>
 
-          <div style={styles.detailGrid}>
+          <div className="m-grid-1" style={styles.detailGrid}>
             {selectedInvoice.projects && (
               <div style={styles.detailField}>
                 <div style={styles.detailFieldLabel}>Project</div>
@@ -812,7 +812,7 @@ export default function Invoices({ businessSpaceId }) {
         </div>
       </div>
 
-      <div style={styles.summaryRow}>
+      <div className="m-grid-2" style={styles.summaryRow}>
         <div style={styles.summaryCard}>
           <div style={styles.summaryLabel}>Invoiced</div>
           <div style={{ ...styles.summaryValueSecondary, color: t.colors.success }}>${totalRevenue.toLocaleString()}</div>
@@ -837,7 +837,7 @@ export default function Invoices({ businessSpaceId }) {
       <Modal isOpen={showForm} onClose={() => { setShowForm(false); setError(null) }} title="New invoice" size="xl">
         <div>
           {error && <div style={styles.error}>{error}</div>}
-          <div style={styles.formGrid}>
+          <div className="m-grid-1" style={styles.formGrid}>
             <div style={styles.field}>
               <label style={styles.label}>Invoice number</label>
               <input
@@ -883,14 +883,14 @@ export default function Invoices({ businessSpaceId }) {
           </div>
 
           <div style={styles.lineItemsEditor}>
-            <div style={styles.lineItemsEditorHeader}>
+            <div className="m-table-head" style={styles.lineItemsEditorHeader}>
               <span>Description</span>
               <span>Qty</span>
               <span>Unit price</span>
               <span></span>
             </div>
             {form.lineItems.map((li, i) => (
-              <div key={i} style={styles.lineItemsEditorRow}>
+              <div key={i} className="m-line-item" style={styles.lineItemsEditorRow}>
                 <input
                   style={styles.input}
                   placeholder="Description"
@@ -951,7 +951,7 @@ export default function Invoices({ businessSpaceId }) {
       <Modal isOpen={showRuleForm} onClose={() => { setShowRuleForm(false); setRuleError(null) }} title="New recurring rule" size="xl">
         <div>
           {ruleError && <div style={styles.error}>{ruleError}</div>}
-          <div style={styles.formGrid}>
+          <div className="m-grid-1" style={styles.formGrid}>
             <div style={styles.field}>
               <label style={styles.label}>Client</label>
               <ClientSelect
@@ -1011,14 +1011,14 @@ export default function Invoices({ businessSpaceId }) {
           </div>
 
           <div style={styles.lineItemsEditor}>
-            <div style={styles.lineItemsEditorHeader}>
+            <div className="m-table-head" style={styles.lineItemsEditorHeader}>
               <span>Description</span>
               <span>Qty</span>
               <span>Unit price</span>
               <span></span>
             </div>
             {ruleForm.lineItems.map((li, i) => (
-              <div key={i} style={styles.lineItemsEditorRow}>
+              <div key={i} className="m-line-item" style={styles.lineItemsEditorRow}>
                 <input
                   style={styles.input}
                   placeholder="Description"
@@ -1079,7 +1079,7 @@ export default function Invoices({ businessSpaceId }) {
       <Modal isOpen={showIncomeForm} onClose={resetIncomeForm} title={editingIncome ? 'Edit Income' : 'Log Income'} size="lg">
         <div>
           {incomeFormError && <div style={{ padding: '10px 14px', borderRadius: t.radius.md, background: t.colors.dangerLight, color: t.colors.danger, fontSize: t.fontSizes.sm, marginBottom: '16px' }}>{incomeFormError}</div>}
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '14px' }}>
+          <div className="m-grid-1" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '14px' }}>
             <div style={{ gridColumn: '1 / -1' }}>
               <label style={incomeLabelStyle}>Source *</label>
               <input value={incomeForm.income_stream} onChange={e => setIncomeForm(p => ({ ...p, income_stream: e.target.value }))} placeholder="e.g. Client retainer, sponsorship" style={incomeInputStyle} />
@@ -1202,7 +1202,7 @@ export default function Invoices({ businessSpaceId }) {
         <div style={styles.empty}>{search ? `Nothing matches "${search}".` : 'Nothing in this date range.'}</div>
       ) : (
         <div style={styles.table}>
-          <div style={styles.unifiedTableHeader}>
+          <div className="m-table-head" style={styles.unifiedTableHeader}>
             <span>Date</span>
             <span>Type</span>
             <span>Item</span>
@@ -1326,18 +1326,18 @@ function UnifiedRow({ item, onOpenInvoice, onDeleteInvoice, onEditIncome, onDele
   }
 
   return (
-    <div style={{ ...styles.unifiedTableRow, cursor: onRowClick ? 'pointer' : 'default' }} onClick={onRowClick}>
-      <span style={styles.tableCell}>{_date ? formatDate(_date) : '—'}</span>
+    <div className="m-table-row" style={{ ...styles.unifiedTableRow, cursor: onRowClick ? 'pointer' : 'default' }} onClick={onRowClick}>
+      <span className={_date ? undefined : 'm-hide'} style={styles.tableCell}>{_date ? formatDate(_date) : '—'}</span>
       <span>
         <span style={{ ...styles.typeTag, backgroundColor: tag.bg, color: tag.color }}>{tag.label}</span>
       </span>
-      <span style={{ minWidth: 0 }}>
+      <span className="m-title" style={{ minWidth: 0 }}>
         <div style={styles.unifiedItemTitle}>{_title}</div>
         {_subtitle && <div style={styles.unifiedItemSubtitle}>{_subtitle}</div>}
       </span>
       <span style={styles.unifiedAmount}>{fmt(_amount)}</span>
       <span onClick={e => e.stopPropagation()}>{statusNode}</span>
-      <span onClick={e => e.stopPropagation()}><RowMenu items={menuItems} /></span>
+      <span className="m-arrow" onClick={e => e.stopPropagation()}><RowMenu items={menuItems} /></span>
     </div>
   )
 }

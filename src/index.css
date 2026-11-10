@@ -219,3 +219,42 @@ select.status-select {
 .subheader-scroll::-webkit-scrollbar {
   display: none;
 }
+
+/* ── Mobile layout helpers ──────────────────────────────────────────────
+   Most layouts use inline grid styles, so these override with !important.
+   Tables:  header gets .m-table-head, each row gets .m-table-row. On phones
+            the header hides and the row collapses into a card: first cell
+            is a full-width title (or the cell marked .m-title), remaining
+            cells wrap below as meta, and a trailing .m-arrow cell (arrow or
+            row menu) pins to the right. Empty cells take .m-hide.
+   Grids:   .m-grid-1 stacks to one column, .m-grid-2 drops to two. */
+@media (max-width: 767px) {
+  .m-table-head { display: none !important; }
+  .m-table-row {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px !important;
+    position: relative;
+    padding: 12px 16px !important;
+  }
+  .m-table-row:has(> .m-arrow) { padding-right: 40px !important; }
+  .m-table-row > * { min-width: 0; max-width: 100%; }
+  .m-table-row:not(:has(> .m-title)) > :first-child,
+  .m-table-row > .m-title { flex: 1 0 100%; font-size: 15px !important; }
+  .m-table-row > .m-title { order: -1; }
+  .m-table-row > .m-arrow {
+    position: absolute !important;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .m-table-row > .m-hide { display: none !important; }
+
+  /* Editable line-item rows: description spans the row, the rest sit below. */
+  .m-line-item { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto !important; }
+  .m-line-item > :first-child { grid-column: 1 / -1; }
+
+  .m-grid-1 { grid-template-columns: minmax(0, 1fr) !important; }
+  .m-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}

@@ -428,7 +428,7 @@ function normalizeUrl(url) {
               </button>
             </div>
 
-            <div style={styles.detailGrid}>
+            <div className="m-grid-1" style={styles.detailGrid}>
               {selectedResource.description && (
                 <div style={{ ...styles.detailField, gridColumn: 'span 2' }}>
                   <div style={styles.detailFieldLabel}>Description</div>
@@ -497,7 +497,7 @@ function normalizeUrl(url) {
 // ── Reusable form fields (used in add + edit modes) ─────────────────────────
 function ResourceFormFields({ form, setForm, isEditing, editingResource }) {
   return (
-    <div style={styles.formGrid}>
+    <div className="m-grid-1" style={styles.formGrid}>
       {/* Kind toggle — locked when editing */}
       <div style={{ ...styles.field, gridColumn: 'span 2' }}>
         <label style={styles.label}>Type {isEditing && <span style={styles.lockedHint}>(locked)</span>}</label>

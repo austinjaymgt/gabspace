@@ -665,7 +665,7 @@ export const createGoal = defineTool({
     owner: z.string().trim().max(100).optional().describe('Free-text name of who owns the goal.'),
     category: z.enum(['team', 'business', 'personal', 'financial', 'marketing', 'other']).default('team'),
     category_label: z.string().trim().min(1).max(60).optional(),
-    status: z.enum(['not-started', 'on-track', 'at-risk', 'completed']).default('not-started'),
+    status: z.enum(['idea', 'not-started', 'on-track', 'at-risk', 'completed']).default('not-started'),
     start_date: isoDate.optional(),
     due_date: isoDate.optional(),
   }),

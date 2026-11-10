@@ -3,7 +3,7 @@ import { supabase } from '../supabaseClient'
 import { theme as t } from '../theme'
 import Modal from '../components/Modal'
 
-const STATUS_OPTIONS = ['on-track', 'at-risk', 'completed', 'not-started']
+const STATUS_OPTIONS = ['idea', 'on-track', 'at-risk', 'completed', 'not-started']
 const PERIOD_OPTIONS = ['all', 'Q1 2025', 'Q2 2025', 'Q3 2025', 'Q4 2025', 'Q1 2026', 'Q2 2026', 'Q3 2026', 'Q4 2026']
 const CATEGORY_OPTIONS = ['team', 'business', 'personal', 'financial', 'marketing', 'other']
 const SORT_OPTIONS = [
@@ -13,6 +13,7 @@ const SORT_OPTIONS = [
 ]
 
 const statusStyles = {
+  'idea':        { bg: '#EAF4F9', color: '#5B9BBF', label: 'Idea' },
   'on-track':    { bg: '#F0FBE0', color: '#3B6D11', label: 'On Track' },
   'at-risk':     { bg: '#FEF9EC', color: '#92610A', label: 'At Risk' },
   'completed':   { bg: '#F0E8FB', color: '#5E1F99', label: 'Completed' },
@@ -396,7 +397,7 @@ export default function TeamGoals({ businessSpaceId, userRole }) {
       </div>
 
       {/* Summary stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '12px', marginBottom: '28px' }}>
+      <div className="m-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '12px', marginBottom: '28px' }}>
         {[
           { label: 'Total Goals', value: visibleGoals.length },
           { label: 'On Track', value: onTrack },
@@ -436,7 +437,7 @@ export default function TeamGoals({ businessSpaceId, userRole }) {
       {/* New-goal form */}
       <Modal isOpen={showNewForm} onClose={() => setShowNewForm(false)} title="New Goal" size="lg">
         <div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '14px' }}>
+          <div className="m-grid-1" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '14px' }}>
             <div style={{ gridColumn: '1 / -1' }}>
               <label style={labelStyle}>Goal Title *</label>
               <input value={draft.title} onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} placeholder="e.g. Book 12 new clients this quarter" style={fieldStyle} />
@@ -594,7 +595,7 @@ export default function TeamGoals({ businessSpaceId, userRole }) {
             {activeGoal?.description && (
               <p style={{ fontSize: t.fontSizes.base, color: t.colors.textSecondary, lineHeight: 1.6, whiteSpace: 'pre-wrap', margin: '0 0 20px' }}>{activeGoal.description}</p>
             )}
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '16px', marginBottom: '4px' }}>
+            <div className="m-grid-1" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '16px', marginBottom: '4px' }}>
               <ViewRow label="Owner">{activeGoal?.owner || '—'}</ViewRow>
               <ViewRow label="Start date">{fmtDate(activeGoal?.start_date) || '—'}</ViewRow>
               <ViewRow label="Due date">{fmtDate(activeGoal?.due_date) || '—'}</ViewRow>
@@ -610,7 +611,7 @@ export default function TeamGoals({ businessSpaceId, userRole }) {
         ) : (
           /* EDIT MODE */
           <div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '14px' }}>
+            <div className="m-grid-1" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '14px' }}>
               <div style={{ gridColumn: '1 / -1' }}>
                 <label style={labelStyle}>Goal Title *</label>
                 <input value={draft.title} onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} placeholder="e.g. Book 12 new clients this quarter" style={fieldStyle} />

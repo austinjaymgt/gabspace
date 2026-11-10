@@ -107,7 +107,7 @@ export default function Events({ businessSpaceId }) {
               {selectedEvent.status}
             </div>
           </div>
-          <div style={styles.detailGrid}>
+          <div className="m-grid-1" style={styles.detailGrid}>
             {selectedEvent.event_date && (
               <div style={styles.detailField}>
                 <div style={styles.detailFieldLabel}>Event date</div>
@@ -150,7 +150,7 @@ export default function Events({ businessSpaceId }) {
         <div style={styles.formCard}>
           <h3 style={styles.formTitle}>New Event</h3>
           {error && <div style={styles.error}>{error}</div>}
-          <div style={styles.formGrid}>
+          <div className="m-grid-1" style={styles.formGrid}>
             <div style={{ ...styles.field, gridColumn: 'span 2' }}>
               <label style={styles.label}>Event name *</label>
               <input
@@ -248,7 +248,7 @@ export default function Events({ businessSpaceId }) {
         </div>
       ) : (
         <div style={styles.table}>
-          <div style={styles.tableHeader}>
+          <div className="m-table-head" style={styles.tableHeader}>
             <span>Event</span>
             <span>Project</span>
             <span>Date</span>
@@ -262,28 +262,29 @@ export default function Events({ businessSpaceId }) {
             return (
               <div
                 key={event.id}
+                className="m-table-row"
                 style={styles.tableRow}
                 onClick={() => setSelectedEvent(event)}
               >
                 <span style={styles.eventName}>{event.name}</span>
-                <span style={styles.tableCell}>
+                <span className={event.projects ? undefined : 'm-hide'} style={styles.tableCell}>
                   {event.projects ? event.projects.title : '—'}
                 </span>
-                <span style={styles.tableCell}>
+                <span className={event.event_date ? undefined : 'm-hide'} style={styles.tableCell}>
                   {event.event_date
                     ? formatDate(event.event_date, { year: 'numeric', month: 'numeric', day: 'numeric' })
                     : '—'}
                 </span>
-                <span style={styles.tableCell}>{event.venue || '—'}</span>
-                <span style={styles.tableCell}>
-                  {event.guest_count ? `${event.guest_count}` : '—'}
+                <span className={event.venue ? undefined : 'm-hide'} style={styles.tableCell}>{event.venue || '—'}</span>
+                <span className={event.guest_count ? undefined : 'm-hide'} style={styles.tableCell}>
+                  {event.guest_count ? `${event.guest_count} guests` : '—'}
                 </span>
                 <span>
                   <div style={{ ...styles.statusBadge, backgroundColor: sc.bg, color: sc.color }}>
                     {event.status}
                   </div>
                 </span>
-                <span style={styles.tableCell}>→</span>
+                <span className="m-arrow" style={styles.tableCell}>→</span>
               </div>
             )
           })}

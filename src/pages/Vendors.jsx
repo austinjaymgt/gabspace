@@ -155,7 +155,7 @@ const visibleVendors = vendors
       <Modal isOpen={showForm} onClose={() => { setShowForm(false); setError(null) }} title={editingVendor ? 'Edit Vendor' : 'New Vendor'} size="lg">
         <div>
           {error && <div style={styles.error}>{error}</div>}
-          <div style={styles.formGrid}>
+          <div className="m-grid-1" style={styles.formGrid}>
             <div style={{ ...styles.field, gridColumn: 'span 2' }}>
               <label style={styles.label}>Vendor name *</label>
               <input
@@ -298,7 +298,7 @@ const visibleVendors = vendors
             {selectedVendor.category && (
               <div style={{ ...styles.categoryBadge, marginBottom: '16px', display: 'inline-block' }}>{selectedVendor.category}</div>
             )}
-            <div style={styles.detailGrid}>
+            <div className="m-grid-1" style={styles.detailGrid}>
               {selectedVendor.email && (
                 <div style={styles.detailField}>
                   <div style={styles.detailFieldLabel}>Email</div>

@@ -92,7 +92,7 @@ export default function Staffing({ eventId, businessSpaceId }) {
 
       {showForm && (
         <div style={{ backgroundColor: t.colors.bgHover, borderRadius: '10px', padding: '16px', marginBottom: '16px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+          <div className="m-grid-1" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
             <div style={fStyles.field}>
               <label style={fStyles.label}>Role *</label>
               <input style={fStyles.input} placeholder="e.g. Event Coordinator, AV Tech, Greeter" value={form.role} onChange={e => setForm({ ...form, role: e.target.value })} />
@@ -130,7 +130,7 @@ export default function Staffing({ eventId, businessSpaceId }) {
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1.5fr 1fr 0.3fr', gap: '8px', padding: '6px 12px' }}>
+          <div className="m-table-head" style={{ display: 'grid', gridTemplateColumns: '1.5fr 1.5fr 1fr 0.3fr', gap: '8px', padding: '6px 12px' }}>
             {['Role', 'Person', 'Status', ''].map(h => (
               <span key={h} style={{ fontSize: '11px', fontWeight: '600', color: t.colors.textTertiary, textTransform: 'uppercase', letterSpacing: '0.5px' }}>{h}</span>
             ))}
@@ -138,7 +138,7 @@ export default function Staffing({ eventId, businessSpaceId }) {
           {staff.map(s => {
             const st = STAFF_STATUSES[s.status]
             return (
-              <div key={s.id} style={{ display: 'grid', gridTemplateColumns: '1.5fr 1.5fr 1fr 0.3fr', gap: '8px', padding: '10px 12px', backgroundColor: t.colors.bgHover, borderRadius: '8px', alignItems: 'center' }}>
+              <div key={s.id} className="m-table-row" style={{ display: 'grid', gridTemplateColumns: '1.5fr 1.5fr 1fr 0.3fr', gap: '8px', padding: '10px 12px', backgroundColor: t.colors.bgHover, borderRadius: '8px', alignItems: 'center' }}>
                 <div>
                   <div style={{ fontSize: '13px', fontWeight: '600', color: t.colors.textPrimary }}>{s.role}</div>
                   {s.notes && <div style={{ fontSize: '11px', color: t.colors.textTertiary }}>{s.notes}</div>}
@@ -151,7 +151,7 @@ export default function Staffing({ eventId, businessSpaceId }) {
                   <option value="tentative">Tentative</option>
                   <option value="confirmed">Confirmed</option>
                 </select>
-                <button onClick={() => deleteStaff(s.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '12px', color: t.colors.textTertiary }}>✕</button>
+                <button className="m-arrow" onClick={() => deleteStaff(s.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '12px', color: t.colors.textTertiary }}>✕</button>
               </div>
             )
           })}

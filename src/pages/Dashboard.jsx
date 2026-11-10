@@ -311,7 +311,7 @@ export default function Dashboard({ session, businessSpaceId, userRole, onNaviga
       {isDirector && modules.money && (
         <div style={{ marginBottom: '16px' }}>
           <SectionHeader label="Revenue Snapshot" onViewAll={() => onNavigate('snapshot')} viewAllColor={t.colors.primary} />
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '12px' }}>
+          <div className="m-grid-1" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '12px' }}>
             <div style={cardStyle}>
               <div style={snapshotLabelStyle}>Income</div>
               <div style={snapshotValueStyle}>{fmtCurrency(revenueSnapshot.income)}</div>

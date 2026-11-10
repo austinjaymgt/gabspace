@@ -308,7 +308,7 @@ export default function Expenses({ businessSpaceId, userRole }) {
         </div>
       </div>
 
-      <div style={styles.summaryRow}>
+      <div className="m-grid-1" style={styles.summaryRow}>
         <div style={styles.summaryCard}>
           <div style={styles.summaryLabel}>Logged</div>
           <div style={styles.summaryValue}>{yearExpenses.length + yearLineItems.length}</div>
@@ -345,7 +345,7 @@ export default function Expenses({ businessSpaceId, userRole }) {
         <div style={styles.formCard}>
           <h3 style={styles.formTitle}>{editingExpense ? 'Edit expense' : 'Log expense'}</h3>
           {formError && <div style={styles.error}>{formError}</div>}
-          <div style={styles.formGrid}>
+          <div className="m-grid-1" style={styles.formGrid}>
             <div style={styles.field}>
               <label style={styles.label}>Category</label>
               <select style={styles.input} value={expenseForm.category} onChange={e => setExpenseForm(p => ({ ...p, category: e.target.value }))}>
@@ -437,7 +437,7 @@ export default function Expenses({ businessSpaceId, userRole }) {
         <div style={styles.empty}>{search ? `No expenses match "${search}".` : 'No expenses in this date range.'}</div>
       ) : (
         <div style={styles.table}>
-          <div style={styles.tableHeader}>
+          <div className="m-table-head" style={styles.tableHeader}>
             <span>Date</span>
             <span>Item</span>
             <span>Category</span>
@@ -536,11 +536,11 @@ function CategoryManagerPanel({ categories, newCategoryName, setNewCategoryName,
 function ExpenseItemRow({ item, status, onView, onEdit, onDelete, onToggleStatus }) {
   const isPlanned = status === 'planned'
   return (
-    <div style={styles.tableRow}>
-      <span style={styles.tableCell}>{item._date ? formatDate(item._date) : '—'}</span>
-      <span style={styles.tableCellStrong}>{item._title}</span>
-      <span style={styles.tableCell}>{item.category || '—'}</span>
-      <span style={styles.tableCell}>{item._vendorName || '—'}</span>
+    <div className="m-table-row" style={styles.tableRow}>
+      <span className={item._date ? undefined : 'm-hide'} style={styles.tableCell}>{item._date ? formatDate(item._date) : '—'}</span>
+      <span className="m-title" style={styles.tableCellStrong}>{item._title}</span>
+      <span className={item.category ? undefined : 'm-hide'} style={styles.tableCell}>{item.category || '—'}</span>
+      <span className={item._vendorName ? undefined : 'm-hide'} style={styles.tableCell}>{item._vendorName || '—'}</span>
       <span style={styles.tableCellStrong}>{fmt(item._amount)}</span>
       <span>
         <button
@@ -566,7 +566,7 @@ function ExpenseItemRow({ item, status, onView, onEdit, onDelete, onToggleStatus
 function RowActionsMenu({ onView, onEdit, onDelete }) {
   const [open, setOpen] = useState(false)
   return (
-    <span style={{ position: 'relative' }}>
+    <span className="m-arrow" style={{ position: 'relative' }}>
       <button
         onClick={() => setOpen(v => !v)}
         onBlur={() => setTimeout(() => setOpen(false), 120)}

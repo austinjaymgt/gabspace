@@ -198,7 +198,7 @@ export default function ContentCalendar({ businessSpaceId }) {
       <Modal isOpen={showForm} onClose={() => { setShowForm(false); setError(null) }} title="New Content" size="lg">
         <div>
           {error && <div style={styles.error}>{error}</div>}
-          <div style={styles.formGrid}>
+          <div className="m-grid-1" style={styles.formGrid}>
             <div style={{ ...styles.field, gridColumn: 'span 2' }}>
               <label style={styles.label}>Title *</label>
               <input style={styles.input} placeholder="e.g. Studio BTS reel" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} />
@@ -274,7 +274,7 @@ export default function ContentCalendar({ businessSpaceId }) {
             </div>
 
             {editMode ? (
-              <div style={styles.formGrid}>
+              <div className="m-grid-1" style={styles.formGrid}>
                 <div style={styles.field}>
                   <label style={styles.label}>Platform</label>
                   <select style={styles.input} value={editForm.platform || ''} onChange={e => setEditForm({ ...editForm, platform: e.target.value })}>
@@ -430,7 +430,7 @@ style={{ ...styles.input, borderRadius: t.radius.lg, resize: 'vertical', fontFam
 
       {view === 'list' && (
         <div style={styles.table}>
-          <div style={styles.tableHeader}>
+          <div className="m-table-head" style={styles.tableHeader}>
             <span>Title</span>
             <span>Platform</span>
             <span>Status</span>
@@ -443,9 +443,9 @@ style={{ ...styles.input, borderRadius: t.radius.lg, resize: 'vertical', fontFam
           ) : items.map(item => {
             const s = statuses.find(s => s.value === item.status) || statuses[0]
             return (
-              <div key={item.id} style={styles.tableRow} onClick={() => setSelectedItem(item)}>
+              <div key={item.id} className="m-table-row" style={styles.tableRow} onClick={() => setSelectedItem(item)}>
                 <span style={styles.itemTitle}>{item.title}</span>
-                <span style={styles.tableCell}>
+                <span className={item.platform ? undefined : 'm-hide'} style={styles.tableCell}>
                   {item.platform ? (
                     <span style={{ ...styles.platformPill, backgroundColor: platformColors[item.platform] + '20', color: platformColors[item.platform] }}>
                       {item.platform}
@@ -455,9 +455,9 @@ style={{ ...styles.input, borderRadius: t.radius.lg, resize: 'vertical', fontFam
                 <span>
                   <span style={{ ...styles.statusPill, backgroundColor: s.bg, color: s.color }}>{s.label}</span>
                 </span>
-                <span style={styles.tableCell}>{item.scheduled_date ? formatDate(item.scheduled_date, { year: 'numeric', month: 'numeric', day: 'numeric' }) : '—'}</span>
-                <span style={styles.tableCell}>{item.campaigns ? item.campaigns.name : '—'}</span>
-                <span style={styles.tableCell}>→</span>
+                <span className={item.scheduled_date ? undefined : 'm-hide'} style={styles.tableCell}>{item.scheduled_date ? formatDate(item.scheduled_date, { year: 'numeric', month: 'numeric', day: 'numeric' }) : '—'}</span>
+                <span className={item.campaigns ? undefined : 'm-hide'} style={styles.tableCell}>{item.campaigns ? item.campaigns.name : '—'}</span>
+                <span className="m-arrow" style={styles.tableCell}>→</span>
               </div>
             )
           })}
@@ -465,7 +465,7 @@ style={{ ...styles.input, borderRadius: t.radius.lg, resize: 'vertical', fontFam
       )}
 
       {view === 'kanban' && (
-        <div style={styles.kanban}>
+        <div className="m-grid-1" style={styles.kanban}>
           {statuses.map(s => (
             <div key={s.value} style={styles.kanbanCol}>
               <div style={styles.kanbanColHeader}>

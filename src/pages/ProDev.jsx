@@ -168,7 +168,7 @@ export default function ProDev({ businessSpaceId, userRole, session }) {
       </div>
 
       {/* Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '12px', marginBottom: '24px' }}>
+      <div className="m-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '12px', marginBottom: '24px' }}>
         {[
           { label: 'Total Items', value: items.length },
           { label: 'In Progress', value: inProgress },
@@ -185,7 +185,7 @@ export default function ProDev({ businessSpaceId, userRole, session }) {
       {/* Add / Edit form */}
       <Modal isOpen={showForm} onClose={resetForm} title={editingItem ? 'Edit Item' : 'New Pro Dev Item'} size="lg">
         <div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '14px' }}>
+          <div className="m-grid-1" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '14px' }}>
             <div>
               <label style={{ fontSize: t.fontSizes.sm, fontWeight: '500', color: t.colors.textSecondary, display: 'block', marginBottom: '5px' }}>Team Member *</label>
               <input

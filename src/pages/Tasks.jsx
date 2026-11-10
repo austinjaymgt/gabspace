@@ -298,7 +298,7 @@ export default function Tasks({ businessSpaceId }) {
       <Modal isOpen={showForm} onClose={closeForm} title={editingId ? 'Edit task' : 'New task'} size="lg">
         <div>
           {error && <div style={styles.error}>{error}</div>}
-          <div style={styles.formGrid}>
+          <div className="m-grid-1" style={styles.formGrid}>
             <div style={{ ...styles.field, gridColumn: 'span 2' }}>
               <label style={styles.label}>Task title *</label>
               <input

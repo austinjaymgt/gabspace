@@ -319,7 +319,7 @@ export default function EventBrainstorm({ businessSpaceId, session }) {
                       <div style={{ ...s.sectionLabel, marginBottom: '16px' }}>
                         Add structure to this idea
                       </div>
-                      <div style={s.grid2}>
+                      <div className="m-grid-1" style={s.grid2}>
                         <div style={s.field}>
                           <label style={s.label}>Event name or working title</label>
                           <input style={s.input} placeholder="e.g. Gallery Opening Night"

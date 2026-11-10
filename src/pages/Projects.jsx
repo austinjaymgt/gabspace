@@ -276,7 +276,7 @@ export default function Projects({ businessSpaceId }) {
       </div>
 
       {/* Status stat cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${PROJECT_STATUS_CARDS.length}, minmax(0, 1fr))`, gap: '14px', marginBottom: '20px' }}>
+      <div className="m-grid-2" style={{ display: 'grid', gridTemplateColumns: `repeat(${PROJECT_STATUS_CARDS.length}, minmax(0, 1fr))`, gap: '14px', marginBottom: '20px' }}>
         {PROJECT_STATUS_CARDS.map(({ key, label, color }) => {
           const count = records.filter(r => r.status === key).length
           const isSelected = filterStatus === key
@@ -321,7 +321,7 @@ export default function Projects({ businessSpaceId }) {
       <Modal isOpen={showForm} onClose={() => { setShowForm(false); setError(null) }} title="New Project" size="lg">
         <div>
           {error && <div style={styles.error}>{error}</div>}
-          <div style={styles.formGrid}>
+          <div className="m-grid-1" style={styles.formGrid}>
             <div style={{ ...styles.field, gridColumn: 'span 2' }}>
               <label style={styles.label}>Project title *</label>
               <div style={{ display: 'flex', gap: '8px' }}>
@@ -737,7 +737,7 @@ function ProjectDetail({ record, onBack, onDelete, clients, businessSpaceId }) {
       {editMode ? (
         <div style={styles.formCard}>
           <h3 style={styles.formTitle}>Edit Project</h3>
-          <div style={styles.formGrid}>
+          <div className="m-grid-1" style={styles.formGrid}>
             <div style={{ ...styles.field, gridColumn: 'span 2' }}>
               <label style={styles.label}>Project Name *</label>
               <div style={{ display: 'flex', gap: '8px' }}>

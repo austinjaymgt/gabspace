@@ -136,7 +136,7 @@ export default function BusinessEvents({ businessSpaceId }) {
       </div>
 
       {/* KPI row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '12px', marginBottom: '28px' }}>
+      <div className="m-grid-2" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '12px', marginBottom: '28px' }}>
         {[
           { label: 'Events Attended', value: completedEvents },
           { label: 'Total Cost', value: `$${totalCost.toLocaleString()}` },
@@ -186,7 +186,7 @@ export default function BusinessEvents({ businessSpaceId }) {
 
       <Modal isOpen={showForm} onClose={() => { setShowForm(false); setError(null) }} title="New Networking Event" size="xl">
         <div>
-          <div style={{ ...styles.formGrid, marginBottom: '16px' }}>
+          <div className="m-grid-1" style={{ ...styles.formGrid, marginBottom: '16px' }}>
             <div style={{ ...styles.field, gridColumn: 'span 2' }}>
               <label style={styles.label}>Event name *</label>
               <input style={styles.input} placeholder="e.g. Creative Business Summit 2026" value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} />
@@ -222,7 +222,7 @@ export default function BusinessEvents({ businessSpaceId }) {
             <div style={{ fontSize: t.fontSizes.sm, fontWeight: '600', color: t.colors.textSecondary, marginBottom: '12px' }}>
               🎯 Goals going in
             </div>
-            <div style={styles.formGrid}>
+            <div className="m-grid-1" style={styles.formGrid}>
               <div style={styles.field}>
                 <label style={styles.label}>Target connections</label>
                 <input style={styles.input} type="number" placeholder="e.g. 10" value={form.goal_connections} onChange={e => setForm({ ...form, goal_connections: e.target.value })} />
@@ -280,7 +280,7 @@ export default function BusinessEvents({ businessSpaceId }) {
         </div>
       ) : (
         <div style={styles.table}>
-          <div style={styles.tableHeader}>
+          <div className="m-table-head" style={styles.tableHeader}>
             <span>Event</span>
             <span>Type</span>
             <span>Date</span>
@@ -293,19 +293,19 @@ export default function BusinessEvents({ businessSpaceId }) {
           {filteredEvents.map(event => {
             const sc = statusColors[event.status] || statusColors.upcoming
             return (
-              <div key={event.id} style={styles.tableRow} onClick={() => setSelectedEvent(event)}>
+              <div key={event.id} className="m-table-row" style={styles.tableRow} onClick={() => setSelectedEvent(event)}>
                 <span style={{ fontSize: t.fontSizes.sm, fontWeight: '500', color: t.colors.textPrimary }}>
                   <div>{event.name}</div>
                 </span>
-                <span style={styles.tableCell}>{event.type || '—'}</span>
-                <span style={styles.tableCell}>
+                <span className={event.type ? undefined : 'm-hide'} style={styles.tableCell}>{event.type || '—'}</span>
+                <span className={event.date ? undefined : 'm-hide'} style={styles.tableCell}>
                   {event.date ? formatDate(event.date, { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}
                 </span>
-                <span style={styles.tableCell}>{event.location || '—'}</span>
-                <span style={styles.tableCell}>
+                <span className={event.location ? undefined : 'm-hide'} style={styles.tableCell}>{event.location || '—'}</span>
+                <span className={event.cost ? undefined : 'm-hide'} style={styles.tableCell}>
                   {event.cost ? `$${parseFloat(event.cost).toLocaleString()}` : '—'}
                 </span>
-                <span style={styles.tableCell}>
+                <span className={event.goal_leads || event.goal_connections ? undefined : 'm-hide'} style={styles.tableCell}>
                   {event.goal_leads ? `${event.goal_leads} leads` : event.goal_connections ? `${event.goal_connections} connections` : '—'}
                 </span>
                 <span>
@@ -313,7 +313,7 @@ export default function BusinessEvents({ businessSpaceId }) {
                     {statusLabels[event.status] || event.status}
                   </div>
                 </span>
-                <span style={{ fontSize: t.fontSizes.base, color: t.colors.textTertiary }}>→</span>
+                <span className="m-arrow" style={{ fontSize: t.fontSizes.base, color: t.colors.textTertiary }}>→</span>
               </div>
             )
           })}
@@ -436,7 +436,7 @@ function EventDetail({ event, onBack, onDelete, onUpdate }) {
       {editMode ? (
         <div style={styles.formCard}>
           <h3 style={styles.formTitle}>Edit Event</h3>
-          <div style={styles.formGrid}>
+          <div className="m-grid-1" style={styles.formGrid}>
             <div style={{ ...styles.field, gridColumn: 'span 2' }}>
               <label style={styles.label}>Event name *</label>
               <input style={styles.input} value={editForm.name} onChange={e => setEditForm({ ...editForm, name: e.target.value })} />
@@ -558,7 +558,7 @@ function EventDetail({ event, onBack, onDelete, onUpdate }) {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '20px', marginBottom: '20px' }}>
+          <div className="m-grid-1" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '20px', marginBottom: '20px' }}>
 
             {/* Goals vs Outcomes */}
             <div style={{ backgroundColor: '#fff', borderRadius: t.radius.lg, padding: '24px', border: `1px solid ${t.colors.borderLight}` }}>

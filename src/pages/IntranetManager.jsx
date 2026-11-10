@@ -276,7 +276,7 @@ export default function IntranetManager({ businessSpaceId, userRole }) {
                 <label style={s.label}>Body</label>
                 <textarea style={s.textarea} placeholder="Write your announcement..." value={form.body} onChange={e => setForm({ ...form, body: e.target.value })} />
               </div>
-              <div style={s.formRow}>
+              <div className="m-grid-1" style={s.formRow}>
                 <div>
                   <label style={s.label}>Tag</label>
                   <select style={s.input} value={form.tag} onChange={e => setForm({ ...form, tag: e.target.value })}>
@@ -378,7 +378,7 @@ export default function IntranetManager({ businessSpaceId, userRole }) {
                 <label style={s.label}>Album name</label>
                 <input style={s.input} placeholder="e.g. Spring Summit Recap" value={galleryForm.name} onChange={e => setGalleryForm({ ...galleryForm, name: e.target.value })} />
               </div>
-              <div style={s.formRow}>
+              <div className="m-grid-1" style={s.formRow}>
                 <div>
                   <label style={s.label}>Platform</label>
                   <select style={s.input} value={galleryForm.platform} onChange={e => setGalleryForm({ ...galleryForm, platform: e.target.value })}>
@@ -432,7 +432,7 @@ export default function IntranetManager({ businessSpaceId, userRole }) {
           {showChannelForm && (
             <div style={{ ...s.formCard, marginBottom: '16px' }}>
               <div style={{ fontSize: '13px', fontWeight: '500', marginBottom: '16px' }}>{editingChannelIdx !== null ? 'Edit channel' : 'Add channel'}</div>
-              <div style={s.formRow}>
+              <div className="m-grid-1" style={s.formRow}>
                 <div>
                   <label style={s.label}>Channel name</label>
                   <input style={s.input} placeholder="water-cooler" value={channelForm.name} onChange={e => setChannelForm({ ...channelForm, name: e.target.value })} />
@@ -486,7 +486,7 @@ export default function IntranetManager({ businessSpaceId, userRole }) {
           {showLinkForm && (
             <div style={{ ...s.formCard, marginBottom: '16px' }}>
               <div style={{ fontSize: '13px', fontWeight: '500', marginBottom: '16px' }}>{editingLinkIdx !== null ? 'Edit link' : 'Add link'}</div>
-              <div style={s.formRow}>
+              <div className="m-grid-1" style={s.formRow}>
                 <div>
                   <label style={s.label}>Label</label>
                   <input style={s.input} placeholder="HR Portal" value={linkForm.label} onChange={e => setLinkForm({ ...linkForm, label: e.target.value })} />

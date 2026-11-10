@@ -213,7 +213,7 @@ export default function Snapshot({ businessSpaceId, userRole, onNavigate }) {
       {activeTab === 'overview' ? (
         <>
           {/* Top stats */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '12px', marginBottom: '24px' }}>
+          <div className="m-grid-1" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '12px', marginBottom: '24px' }}>
             <div style={cardStyle}>
               <div style={{ fontSize: t.fontSizes.xs, color: t.colors.textSecondary, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' }}>Income</div>
               <div style={{ fontSize: '22px', fontWeight: '700', color: t.colors.textPrimary, fontFamily: t.fonts.heading, marginBottom: '2px' }}>{fmt(totalIncomeReceived)}</div>
@@ -236,7 +236,7 @@ export default function Snapshot({ businessSpaceId, userRole, onNavigate }) {
           </div>
 
           {/* Breakdown panels */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '16px' }}>
+          <div className="m-grid-1" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '16px' }}>
             <div style={cardStyle}>
               <h3 style={{ fontFamily: t.fonts.heading, fontSize: '16px', fontWeight: '700', color: t.colors.textPrimary, margin: '0 0 14px' }}>Income breakdown</h3>
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: `1px solid ${t.colors.borderLight}` }}>
@@ -332,13 +332,13 @@ export default function Snapshot({ businessSpaceId, userRole, onNavigate }) {
               <div style={{ ...cardStyle, textAlign: 'center', color: t.colors.textTertiary, fontSize: t.fontSizes.sm }}>No income in this date range.</div>
             ) : (
               <div style={{ backgroundColor: t.colors.bgCard, borderRadius: t.radius.lg, border: `1px solid ${t.colors.border}`, overflow: 'hidden' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 0.8fr) minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 0.8fr)', padding: '10px 20px', backgroundColor: t.colors.bg, borderBottom: `1px solid ${t.colors.border}`, fontSize: t.fontSizes.xs, fontWeight: '600', color: t.colors.textTertiary, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                <div className="m-table-head" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 0.8fr) minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 0.8fr)', padding: '10px 20px', backgroundColor: t.colors.bg, borderBottom: `1px solid ${t.colors.border}`, fontSize: t.fontSizes.xs, fontWeight: '600', color: t.colors.textTertiary, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                   <span>Date</span><span>Source</span><span>Type</span><span>Category</span><span>Status</span><span>Amount</span>
                 </div>
                 {reportIncomeRows.map((r, i) => (
-                  <div key={i} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 0.8fr) minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 0.8fr)', padding: '11px 20px', borderBottom: `1px solid ${t.colors.borderLight}`, alignItems: 'center' }}>
+                  <div key={i} className="m-table-row" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 0.8fr) minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 0.8fr)', padding: '11px 20px', borderBottom: `1px solid ${t.colors.borderLight}`, alignItems: 'center' }}>
                     <span style={{ fontSize: t.fontSizes.sm, color: t.colors.textSecondary }}>{r.date ? formatDate(r.date) : '—'}</span>
-                    <span style={{ fontSize: t.fontSizes.sm, fontWeight: '600', color: t.colors.textPrimary }}>{r.source}</span>
+                    <span className="m-title" style={{ fontSize: t.fontSizes.sm, fontWeight: '600', color: t.colors.textPrimary }}>{r.source}</span>
                     <span style={{ fontSize: t.fontSizes.sm, color: t.colors.textSecondary }}>{r.type}</span>
                     <span style={{ fontSize: t.fontSizes.sm, color: t.colors.textSecondary }}>{r.category}</span>
                     <span style={{ fontSize: t.fontSizes.xs, color: r.status === 'received' ? t.colors.success : t.colors.warning }}>{r.status}</span>
@@ -354,15 +354,15 @@ export default function Snapshot({ businessSpaceId, userRole, onNavigate }) {
               <div style={{ ...cardStyle, textAlign: 'center', color: t.colors.textTertiary, fontSize: t.fontSizes.sm }}>No expenses in this date range.</div>
             ) : (
               <div style={{ backgroundColor: t.colors.bgCard, borderRadius: t.radius.lg, border: `1px solid ${t.colors.border}`, overflow: 'hidden' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 0.8fr) minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr)', padding: '10px 20px', backgroundColor: t.colors.bg, borderBottom: `1px solid ${t.colors.border}`, fontSize: t.fontSizes.xs, fontWeight: '600', color: t.colors.textTertiary, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                <div className="m-table-head" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 0.8fr) minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr)', padding: '10px 20px', backgroundColor: t.colors.bg, borderBottom: `1px solid ${t.colors.border}`, fontSize: t.fontSizes.xs, fontWeight: '600', color: t.colors.textTertiary, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                   <span>Date</span><span>Title</span><span>Category</span><span>Vendor</span><span>Amount</span>
                 </div>
                 {reportExpenses.map((e, i) => (
-                  <div key={i} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 0.8fr) minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr)', padding: '11px 20px', borderBottom: `1px solid ${t.colors.borderLight}`, alignItems: 'center' }}>
+                  <div key={i} className="m-table-row" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 0.8fr) minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr)', padding: '11px 20px', borderBottom: `1px solid ${t.colors.borderLight}`, alignItems: 'center' }}>
                     <span style={{ fontSize: t.fontSizes.sm, color: t.colors.textSecondary }}>{e.date ? formatDate(e.date) : '—'}</span>
-                    <span style={{ fontSize: t.fontSizes.sm, fontWeight: '600', color: t.colors.textPrimary }}>{e.title}</span>
-                    <span style={{ fontSize: t.fontSizes.sm, color: t.colors.textSecondary }}>{e.category || '—'}</span>
-                    <span style={{ fontSize: t.fontSizes.sm, color: t.colors.textSecondary }}>{e.vendors ? e.vendors.name : '—'}</span>
+                    <span className="m-title" style={{ fontSize: t.fontSizes.sm, fontWeight: '600', color: t.colors.textPrimary }}>{e.title}</span>
+                    <span className={e.category ? undefined : 'm-hide'} style={{ fontSize: t.fontSizes.sm, color: t.colors.textSecondary }}>{e.category || '—'}</span>
+                    <span className={e.vendors ? undefined : 'm-hide'} style={{ fontSize: t.fontSizes.sm, color: t.colors.textSecondary }}>{e.vendors ? e.vendors.name : '—'}</span>
                     <span style={{ fontSize: t.fontSizes.sm, fontWeight: '600', color: t.colors.textPrimary }}>{fmt(Number(e.amount || 0))}</span>
                   </div>
                 ))}
