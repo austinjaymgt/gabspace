@@ -142,15 +142,19 @@ export default function Packages({ businessSpaceId, userRole }) {
     fetchPackages()
   }
 
-  // Not wired to any button yet: packages can't currently be deleted in the UI.
-  // eslint-disable-next-line no-unused-vars
-  async function deletePackage(id) {
-    await supabase.from('event_packages').delete().eq('id', id)
-    fetchPackages()
-    if (selectedPackage?.id === id) {
-      setView('library')
-      setSelectedPackage(null)
+  async function deletePackage(pkg) {
+    if (!confirm(`Delete "${pkg.name}"? Its timeline is deleted too. This can't be undone.`)) return
+    // .select() returns the deleted rows, so a delete blocked by permissions
+    // (which Supabase reports as success with nothing deleted) is caught too.
+    const { data, error } = await supabase.from('event_packages').delete().eq('id', pkg.id).select('id')
+    if (error || !data?.length) {
+      alert(`Couldn't delete this package${error ? `: ${error.message}` : '. You may not have permission.'}`)
+      return
     }
+    setSelectedPackage(null)
+    setEditingPackage(null)
+    setView('library')
+    fetchPackages()
   }
 
   async function deleteTimelineItem(id) {
@@ -383,6 +387,11 @@ export default function Packages({ businessSpaceId, userRole }) {
             <button onClick={resetForm} style={{ padding: '11px 20px', borderRadius: t.radius.full, border: `1px solid ${t.colors.border}`, background: 'transparent', color: t.colors.textSecondary, fontSize: t.fontSizes.md, fontFamily: t.fonts.sans, cursor: 'pointer' }}>
               Cancel
             </button>
+            {editingPackage && isDirector && (
+              <button onClick={() => deletePackage(editingPackage)} style={{ marginLeft: 'auto', padding: '11px 20px', borderRadius: t.radius.full, border: `1px solid ${t.colors.danger}`, background: 'transparent', color: t.colors.danger, fontSize: t.fontSizes.md, fontFamily: t.fonts.sans, cursor: 'pointer' }}>
+                Delete package
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -407,6 +416,9 @@ export default function Packages({ businessSpaceId, userRole }) {
           <div style={{ display: 'flex', gap: '8px' }}>
             {isDirector && (
               <button onClick={() => startEdit(pkg)} style={{ padding: '8px 16px', borderRadius: t.radius.full, border: `1px solid ${t.colors.border}`, background: 'transparent', color: t.colors.textSecondary, fontSize: t.fontSizes.sm, fontFamily: t.fonts.sans, cursor: 'pointer' }}>Edit</button>
+            )}
+            {isDirector && (
+              <button onClick={() => deletePackage(pkg)} style={{ padding: '8px 16px', borderRadius: t.radius.full, border: `1px solid ${t.colors.danger}`, background: 'transparent', color: t.colors.danger, fontSize: t.fontSizes.sm, fontFamily: t.fonts.sans, cursor: 'pointer' }}>Delete</button>
             )}
             <button onClick={() => alert('Brief generator coming soon!')} style={{ padding: '8px 18px', borderRadius: t.radius.full, border: 'none', background: t.colors.primary, color: '#fff', fontSize: t.fontSizes.sm, fontWeight: '600', fontFamily: t.fonts.sans, cursor: 'pointer' }}>Generate Brief</button>
           </div>
