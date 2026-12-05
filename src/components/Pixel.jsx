@@ -112,7 +112,6 @@ export default function Gabi({ mood = 'idle', size = 56, theme = 'light' }) {
   const eyeY      = faceCY - headH * 0.10
   const eyeW      = headW * 0.12
   const eyeH      = headH * 0.16
-  const eyeRx     = eyeH * 0.25
   const eyeThk    = Math.max(1.5, s * 0.032)
 
   // Mouth geometry
@@ -351,8 +350,8 @@ export default function Gabi({ mood = 'idle', size = 56, theme = 'light' }) {
         />
 
         {/* Face */}
-        <Eyes />
-        <Mouth />
+        {Eyes()}
+        {Mouth()}
       </g>
     </svg>
   )

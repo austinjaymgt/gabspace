@@ -7,7 +7,7 @@ import { useIsNotDesktop } from '../hooks/useMediaQuery'
 import BusinessSpaceSwitcher from './BusinessSpaceSwitcher'
 import NotificationsPanel from './NotificationsPanel'
 
-export default function TopBar({ session, onLogout, onMenuClick, onNavigate, businessSpaceId, onSwitchBusinessSpace, onOpenCreateBusinessFlow, onRestoreBusinessSpace, businessIdentityVersion, hideMenuButton, portalActivityVersion, onPortalActivityChange, isPlatformAdmin, onOpenCommunity, onStartTour }) {
+export default function TopBar({ session, onMenuClick, onNavigate, businessSpaceId, onSwitchBusinessSpace, onOpenCreateBusinessFlow, onRestoreBusinessSpace, businessIdentityVersion, hideMenuButton, portalActivityVersion, onPortalActivityChange, isPlatformAdmin, onOpenCommunity, onStartTour }) {
   const isMobile = useIsNotDesktop()
   const isDesktop = !isMobile
   const [firstName, setFirstName] = useState('')

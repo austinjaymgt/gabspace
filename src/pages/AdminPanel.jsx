@@ -52,8 +52,6 @@ export default function AdminPanel() {
     return () => clearTimeout(timer)
   }, [toast])
 
-  useEffect(() => { fetchAll() }, [])
-
   async function fetchAll() {
     setLoading(true)
     const [settingsRes, waitlistRes, usersRes, postsRes, tutorialsRes] = await Promise.all([
@@ -73,6 +71,8 @@ export default function AdminPanel() {
     setTutorials(tutorialsRes.data || [])
     setLoading(false)
   }
+
+  useEffect(() => { fetchAll() }, [])
 
   function openNewPost() {
     setError(null)

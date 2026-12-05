@@ -16,16 +16,6 @@ function monthBoundaryDate(offsetMonths) {
   return d.toISOString().slice(0, 10)
 }
 
-// Month boundaries as full ISO timestamps, for comparing against
-// timestamptz `created_at` columns.
-function monthBoundaryISO(offsetMonths) {
-  const d = new Date()
-  d.setDate(1)
-  d.setMonth(d.getMonth() + offsetMonths)
-  d.setHours(0, 0, 0, 0)
-  return d.toISOString()
-}
-
 function fmtCurrency(n) {
   return Number(n || 0).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 }

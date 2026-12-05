@@ -121,7 +121,6 @@ function inSelectedYear(dateStr, year) {
 
 const incomeInputStyle = { width: '100%', padding: '9px 12px', borderRadius: t.radius.full, border: `1px solid ${t.colors.border}`, fontSize: t.fontSizes.base, fontFamily: t.fonts.sans, boxSizing: 'border-box', color: t.colors.textPrimary }
 const incomeLabelStyle = { fontSize: t.fontSizes.sm, fontWeight: '500', color: t.colors.textSecondary, display: 'block', marginBottom: '5px' }
-const incomeCardStyle = { background: t.colors.bgCard, border: `1px solid ${t.colors.border}`, borderRadius: t.radius.lg, overflow: 'hidden' }
 const incomeRowActionBtnStyle = (danger) => ({ background: 'none', border: `1px solid ${t.colors.border}`, borderRadius: t.radius.full, padding: '4px 8px', fontSize: t.fontSizes.xs, color: danger ? t.colors.danger : t.colors.textSecondary, cursor: 'pointer', fontFamily: t.fonts.sans, whiteSpace: 'nowrap' })
 
 export default function Invoices({ businessSpaceId }) {
@@ -182,30 +181,6 @@ export default function Invoices({ businessSpaceId }) {
   const [ruleSaving, setRuleSaving] = useState(false)
   const [ruleError, setRuleError] = useState(null)
 
-  useEffect(() => {
-    if (!businessSpaceId) return
-    fetchInvoices()
-    fetchClients()
-    fetchProjects()
-    fetchRecurringRules()
-  }, [businessSpaceId])
-
-  useEffect(() => {
-    if (businessSpaceId) fetchAdditionalIncome()
-  }, [businessSpaceId])
-
-  useEffect(() => {
-    setShareUrl(null)
-    if (!selectedInvoice || selectedInvoice.status === 'draft' || !selectedInvoice.client_id) return
-    let cancelled = false
-    setShareLoading(true)
-    ensurePortalLink(selectedInvoice.client_id).then(token => {
-      if (!cancelled && token) setShareUrl(`${window.location.origin}?portal=${token}&invoice=${selectedInvoice.id}`)
-      if (!cancelled) setShareLoading(false)
-    })
-    return () => { cancelled = true }
-  }, [selectedInvoice?.id, selectedInvoice?.status])
-
   async function fetchInvoices() {
     setLoading(true)
     const { data, error } = await supabase
@@ -240,6 +215,14 @@ export default function Invoices({ businessSpaceId }) {
     if (data) setRecurringRules(data)
   }
 
+  useEffect(() => {
+    if (!businessSpaceId) return
+    fetchInvoices()
+    fetchClients()
+    fetchProjects()
+    fetchRecurringRules()
+  }, [businessSpaceId])
+
   async function fetchAdditionalIncome() {
     const [revenueRes, projRes, categoryRes] = await Promise.all([
       supabase.from('revenue').select('*').eq('business_space_id', businessSpaceId).order('date', { ascending: false }),
@@ -256,6 +239,10 @@ export default function Invoices({ businessSpaceId }) {
     }
     setIncomeCategories(categories)
   }
+
+  useEffect(() => {
+    if (businessSpaceId) fetchAdditionalIncome()
+  }, [businessSpaceId])
 
   async function addIncomeCategory() {
     const name = newIncomeCategoryName.trim()
@@ -445,6 +432,18 @@ export default function Invoices({ businessSpaceId }) {
     if (error) return null
     return created.token
   }
+
+  useEffect(() => {
+    setShareUrl(null)
+    if (!selectedInvoice || selectedInvoice.status === 'draft' || !selectedInvoice.client_id) return
+    let cancelled = false
+    setShareLoading(true)
+    ensurePortalLink(selectedInvoice.client_id).then(token => {
+      if (!cancelled && token) setShareUrl(`${window.location.origin}?portal=${token}&invoice=${selectedInvoice.id}`)
+      if (!cancelled) setShareLoading(false)
+    })
+    return () => { cancelled = true }
+  }, [selectedInvoice?.id, selectedInvoice?.status])
 
   async function handleMarkSent(invoice) {
     await supabase.from('invoices').update({ status: 'sent', sent_at: new Date().toISOString() }).eq('id', invoice.id)

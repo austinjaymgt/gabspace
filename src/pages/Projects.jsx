@@ -141,12 +141,6 @@ export default function Projects({ businessSpaceId }) {
     budget: '', description: '', icon: '',
   })
 
-  useEffect(() => {
-    if (!businessSpaceId) return
-    fetchRecords()
-    fetchClients()
-  }, [businessSpaceId])
-
   async function fetchRecords() {
     setLoading(true)
     setFilterStatus('all')
@@ -164,6 +158,12 @@ export default function Projects({ businessSpaceId }) {
     const { data } = await supabase.from('clients').select('id, name, company').eq('business_space_id', businessSpaceId)
     if (data) setClients(data)
   }
+
+  useEffect(() => {
+    if (!businessSpaceId) return
+    fetchRecords()
+    fetchClients()
+  }, [businessSpaceId])
 
   async function handleSave() {
     setSaving(true)
@@ -513,7 +513,7 @@ function ProjectDetail({ record, onBack, onDelete, clients, businessSpaceId }) {
         const missing = DEFAULT_SECTION_ORDER.filter(k => !parsed.includes(k))
         return [...parsed, ...missing]
       }
-    } catch {}
+    } catch { /* bad saved order: fall back to the default */ }
     return DEFAULT_SECTION_ORDER
   })
   const [dragSection, setDragSection] = useState(null)
@@ -538,8 +538,6 @@ function ProjectDetail({ record, onBack, onDelete, clients, businessSpaceId }) {
   const [hasEventFeatures, setHasEventFeatures] = useState(!!record.has_event_features)
   const [togglingFeatures, setTogglingFeatures] = useState(false)
 
-  useEffect(() => { fetchAll() }, [])
-
   async function fetchAll() {
     const [
       { data: tasksData },
@@ -554,6 +552,8 @@ function ProjectDetail({ record, onBack, onDelete, clients, businessSpaceId }) {
     setBudgetItems(budgetData || [])
     setDocuments(docsData || [])
   }
+
+  useEffect(() => { fetchAll() }, [])
 
   async function toggleEventFeatures() {
     setTogglingFeatures(true)

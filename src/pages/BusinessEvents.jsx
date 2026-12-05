@@ -33,7 +33,7 @@ export default function BusinessEvents({ businessSpaceId }) {
   const [showForm, setShowForm] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState(null)
   const [filterStatus, setFilterStatus] = useState('all')
-  const [filterType, setFilterType] = useState('all')
+  const [filterType] = useState('all')
   const [form, setForm] = useState({
     name: '', type: '', event_type: 'attending', date: '',
     location: '', cost: '', status: 'upcoming',
@@ -42,8 +42,6 @@ export default function BusinessEvents({ businessSpaceId }) {
   })
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
-
-  useEffect(() => { if (businessSpaceId) fetchEvents() }, [businessSpaceId])
 
   async function fetchEvents() {
     setLoading(true)
@@ -55,6 +53,8 @@ export default function BusinessEvents({ businessSpaceId }) {
     if (data) setEvents(data)
     setLoading(false)
   }
+
+  useEffect(() => { if (businessSpaceId) fetchEvents() }, [businessSpaceId])
 
   async function handleSave() {
     if (!form.name.trim()) { setError('Event name is required.'); return }
@@ -418,9 +418,6 @@ function EventDetail({ event, onBack, onDelete, onUpdate }) {
   const goalConnections = parseInt(data.goal_connections) || 0
   const goalLeads = parseInt(data.goal_leads) || 0
   const goalRevenue = parseFloat(data.goal_revenue) || 0
-  const actualConnections = parseInt(outcomes.actual_connections) || 0
-  const actualLeads = parseInt(outcomes.actual_leads) || 0
-  const actualRevenue = parseFloat(outcomes.actual_revenue) || 0
   const donePrepItems = prepItems.filter(i => i.done).length
 
   return (

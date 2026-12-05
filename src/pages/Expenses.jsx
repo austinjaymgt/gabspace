@@ -58,10 +58,6 @@ export default function Expenses({ businessSpaceId, userRole }) {
 
   const isDirector = ['owner', 'co-owner'].includes(userRole)
 
-  useEffect(() => {
-    if (businessSpaceId) fetchAll()
-  }, [businessSpaceId, year])
-
   async function fetchAll() {
     setLoading(true)
     const [lineRes, expenseRes, projRes, categoryRes, vendorRes] = await Promise.all([
@@ -84,6 +80,10 @@ export default function Expenses({ businessSpaceId, userRole }) {
     setExpenseCategories(categories)
     setLoading(false)
   }
+
+  useEffect(() => {
+    if (businessSpaceId) fetchAll()
+  }, [businessSpaceId, year])
 
   async function addCategory() {
     const name = newCategoryName.trim()
