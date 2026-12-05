@@ -20,6 +20,7 @@ import AddBusinessFlow from './components/AddBusinessFlow'
 import PasswordRequirements from './components/PasswordRequirements'
 import SupportFooter from './components/SupportFooter'
 import PageLoading from './components/PageLoading'
+import PageBackdrop from './components/PageBackdrop'
 
 // Pages load on demand so the first paint only ships the shell; the
 // service worker precaches every chunk, so later visits and offline use
@@ -608,6 +609,7 @@ function renderPage() {
   if (passwordRecovery) {
     return (
       <div className="force-light-theme" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '28px', backgroundImage: 'var(--gradient-bg)', fontFamily: t.fonts.sans }}>
+        <PageBackdrop color="#241024" />
         <img src={gabspaceLockup} alt="gabspace" style={{ height: '44px', width: 'auto' }} />
         <div style={{ backgroundColor: t.colors.bgCard, borderRadius: t.radius.card, padding: '48px', width: '100%', maxWidth: '400px', boxShadow: t.shadows.lg, margin: '0 16px' }}>
           <p style={{ fontSize: t.fontSizes.md, color: t.colors.textTertiary, margin: '0 0 32px', fontStyle: 'italic' }}>
@@ -699,6 +701,7 @@ function renderPage() {
     }
     return (
       <div className="force-light-theme" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '28px', backgroundImage: 'var(--gradient-bg)', fontFamily: t.fonts.sans }}>
+        <PageBackdrop color="#241024" />
         <img src={gabspaceLockup} alt="gabspace" style={{ height: '44px', width: 'auto' }} />
         <div style={{ backgroundColor: t.colors.bgCard, borderRadius: t.radius.card, padding: '48px', width: '100%', maxWidth: '400px', boxShadow: t.shadows.lg, margin: '0 16px' }}>
           <p style={{ fontSize: t.fontSizes.md, color: t.colors.textTertiary, margin: '0 0 32px', fontStyle: 'italic' }}>

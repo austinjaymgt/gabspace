@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import PageBackdrop from '../components/PageBackdrop'
 import { supabase } from '../supabaseClient'
 import Orb from '../components/Orb'
 
@@ -93,6 +94,7 @@ export default function Home({ session, businessSpaceId, onSwitchBusinessSpace, 
 
   return (
     <div style={s.screen}>
+      <PageBackdrop color="#07060a" />
       <style>{`
         @keyframes home-enter-rise {
           from { opacity: 0; transform: translateY(10px); }
