@@ -1,61 +1,67 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { useIsMobile } from './hooks/useMediaQuery'
 import Gabi from './components/Gabi'
 import gabspaceLockup from './assets/gabspace-lockup-dark-bg.svg'
 import SplashScreen from './components/SplashScreen'
 import { supabase } from './supabaseClient'
 import { Icon } from './components/Icon'
-import IntranetManager from './pages/IntranetManager'
-import ProDev from './pages/ProDev'
-import CreativeStrategy from './pages/CreativeStrategy'
-import Briefs from './pages/Briefs'
-import Packages from './pages/Packages'
-import Expenses from './pages/Expenses'
-import Snapshot from './pages/Snapshot'
-import AdminPanel from './pages/AdminPanel'
 import Sidebar from './components/Sidebar'
 import MobileTabBar from './components/MobileTabBar'
 import TopBar from './components/TopBar'
-import Dashboard from './pages/Dashboard'
-import CalendarPage from './pages/Calendar'
-import Home from './pages/Home'
-import AllClients from './pages/AllClients'
-import Projects from './pages/Projects'
-import Events from './pages/Events'
-import Vendors from './pages/Vendors'
-import Invoices from './pages/Invoices'
-import Tasks from './pages/Tasks'
-import ContentCalendar from './pages/ContentCalendar'
-import Assets from './pages/Assets'
-import BusinessEvents from './pages/BusinessEvents'
-import MyEvents from './pages/MyEvents'
-import EventBrainstorm from './pages/EventBrainstorm'
-import Intranet from './pages/Intranet'
-import TeamGoals from './pages/TeamGoals'
-import ClientPortalManager from './pages/ClientPortalManager'
-import ClientPortalView from './pages/ClientPortalView'
 import { subscribeToPortalActivityChanges } from './utils/portalActivity'
 import { loadModules } from './utils/businessModules'
 import { theme as t } from './theme'
 import SubHeader from './components/SubHeader'
-import Settings from './pages/Settings'
-import TeamMembers from './pages/TeamMembers'
 import OnboardingModal from './components/OnboardingModal'
 import OrbiTour from './components/OrbiTour'
 import OrbiHint from './components/OrbiHint'
 import { PAGE_HINTS } from './lib/pageHints'
-import Resources from './pages/Resources'
-import Tutorials from './pages/Tutorials'
-import Directory from './pages/Directory'
-import ListingDetail from './pages/ListingDetail'
-import CollabBoard from './pages/CollabBoard'
-import CollabRequestDetail from './pages/CollabRequestDetail'
-import MyCollabRequests from './pages/MyCollabRequests'
 import AddBusinessFlow from './components/AddBusinessFlow'
-import OAuthConsent from './pages/OAuthConsent'
-import GetStarted from './pages/GetStarted'
 import PasswordRequirements from './components/PasswordRequirements'
 import SupportFooter from './components/SupportFooter'
+import PageLoading from './components/PageLoading'
+import PageBackdrop from './components/PageBackdrop'
+
+// Pages load on demand so the first paint only ships the shell; the
+// service worker precaches every chunk, so later visits and offline use
+// still get each page instantly.
+const IntranetManager = lazy(() => import('./pages/IntranetManager'))
+const ProDev = lazy(() => import('./pages/ProDev'))
+const CreativeStrategy = lazy(() => import('./pages/CreativeStrategy'))
+const Briefs = lazy(() => import('./pages/Briefs'))
+const Packages = lazy(() => import('./pages/Packages'))
+const Expenses = lazy(() => import('./pages/Expenses'))
+const Snapshot = lazy(() => import('./pages/Snapshot'))
+const AdminPanel = lazy(() => import('./pages/AdminPanel'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const CalendarPage = lazy(() => import('./pages/Calendar'))
+const Home = lazy(() => import('./pages/Home'))
+const AllClients = lazy(() => import('./pages/AllClients'))
+const Projects = lazy(() => import('./pages/Projects'))
+const Events = lazy(() => import('./pages/Events'))
+const Vendors = lazy(() => import('./pages/Vendors'))
+const Invoices = lazy(() => import('./pages/Invoices'))
+const Tasks = lazy(() => import('./pages/Tasks'))
+const ContentCalendar = lazy(() => import('./pages/ContentCalendar'))
+const Assets = lazy(() => import('./pages/Assets'))
+const BusinessEvents = lazy(() => import('./pages/BusinessEvents'))
+const MyEvents = lazy(() => import('./pages/MyEvents'))
+const EventBrainstorm = lazy(() => import('./pages/EventBrainstorm'))
+const Intranet = lazy(() => import('./pages/Intranet'))
+const TeamGoals = lazy(() => import('./pages/TeamGoals'))
+const ClientPortalManager = lazy(() => import('./pages/ClientPortalManager'))
+const ClientPortalView = lazy(() => import('./pages/ClientPortalView'))
+const Settings = lazy(() => import('./pages/Settings'))
+const TeamMembers = lazy(() => import('./pages/TeamMembers'))
+const Resources = lazy(() => import('./pages/Resources'))
+const Tutorials = lazy(() => import('./pages/Tutorials'))
+const Directory = lazy(() => import('./pages/Directory'))
+const ListingDetail = lazy(() => import('./pages/ListingDetail'))
+const CollabBoard = lazy(() => import('./pages/CollabBoard'))
+const CollabRequestDetail = lazy(() => import('./pages/CollabRequestDetail'))
+const MyCollabRequests = lazy(() => import('./pages/MyCollabRequests'))
+const OAuthConsent = lazy(() => import('./pages/OAuthConsent'))
+const GetStarted = lazy(() => import('./pages/GetStarted'))
 
 export default function App() {
   const isMobile = useIsMobile()
@@ -603,6 +609,7 @@ function renderPage() {
   if (passwordRecovery) {
     return (
       <div className="force-light-theme" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '28px', backgroundImage: 'var(--gradient-bg)', fontFamily: t.fonts.sans }}>
+        <PageBackdrop color="#241024" />
         <img src={gabspaceLockup} alt="gabspace" style={{ height: '44px', width: 'auto' }} />
         <div style={{ backgroundColor: t.colors.bgCard, borderRadius: t.radius.card, padding: '48px', width: '100%', maxWidth: '400px', boxShadow: t.shadows.lg, margin: '0 16px' }}>
           <p style={{ fontSize: t.fontSizes.md, color: t.colors.textTertiary, margin: '0 0 32px', fontStyle: 'italic' }}>
@@ -694,6 +701,7 @@ function renderPage() {
     }
     return (
       <div className="force-light-theme" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '28px', backgroundImage: 'var(--gradient-bg)', fontFamily: t.fonts.sans }}>
+        <PageBackdrop color="#241024" />
         <img src={gabspaceLockup} alt="gabspace" style={{ height: '44px', width: 'auto' }} />
         <div style={{ backgroundColor: t.colors.bgCard, borderRadius: t.radius.card, padding: '48px', width: '100%', maxWidth: '400px', boxShadow: t.shadows.lg, margin: '0 16px' }}>
           <p style={{ fontSize: t.fontSizes.md, color: t.colors.textTertiary, margin: '0 0 32px', fontStyle: 'italic' }}>
@@ -910,7 +918,9 @@ function renderPage() {
         <TopBar session={session} onLogout={handleLogout} currentPage={currentPage} onMenuClick={() => setSidebarOpen(true)} onNavigate={setCurrentPage} userRole={userRole} businessSpaceId={businessSpaceId} onSwitchBusinessSpace={handleBusinessSpaceSwitch} onOpenCreateBusinessFlow={() => setShowAddBusinessFlow(true)} onRestoreBusinessSpace={handleRestoreBusinessSpace} businessIdentityVersion={businessIdentityVersion} hideMenuButton={isMobile} portalActivityVersion={portalActivityVersion} onPortalActivityChange={bumpPortalActivity} isPlatformAdmin={isPlatformAdmin} onOpenCommunity={openCommunity} onStartTour={startTour} />
         <SubHeader currentPage={currentPage} onNavigate={setCurrentPage} session={session} businessSpaceId={businessSpaceId} />
         <div style={{ flex: 1 }}>
-          {renderPage()}
+          <Suspense fallback={<PageLoading />}>
+            {renderPage()}
+          </Suspense>
         </div>
       </div>
       {isMobile && <MobileTabBar currentPage={currentPage} onNavigate={setCurrentPage} onLogout={handleLogout} businessSpaceId={businessSpaceId} isPlatformAdmin={isPlatformAdmin} />}

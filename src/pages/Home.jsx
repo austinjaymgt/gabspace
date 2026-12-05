@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import PageBackdrop from '../components/PageBackdrop'
 import { supabase } from '../supabaseClient'
 import Orb from '../components/Orb'
 
@@ -93,6 +94,7 @@ export default function Home({ session, businessSpaceId, onSwitchBusinessSpace, 
 
   return (
     <div style={s.screen}>
+      <PageBackdrop color="#07060a" />
       <style>{`
         @keyframes home-enter-rise {
           from { opacity: 0; transform: translateY(10px); }
@@ -194,8 +196,13 @@ const s = {
   greeting: {
     fontFamily: '"Montserrat", sans-serif',
     fontWeight: 400,
-    fontSize: '46px',
+    // Scales down on phones so "Good afternoon," fits without clipping.
+    fontSize: 'clamp(30px, 9vw, 46px)',
     letterSpacing: '0.02em',
+    maxWidth: '100%',
+    padding: '0 16px',
+    boxSizing: 'border-box',
+    overflowWrap: 'break-word',
     color: 'rgba(244,238,248,0.94)',
     textAlign: 'center',
     lineHeight: 1.15,
