@@ -73,10 +73,6 @@ export default function Packages({ businessSpaceId, userRole }) {
 
   const [newTimelineItem, setNewTimelineItem] = useState({ days_out: 30, task: '', owner_role: '' })
 
-  useEffect(() => {
-    if (businessSpaceId) fetchPackages()
-  }, [businessSpaceId])
-
   async function fetchPackages() {
     setLoading(true)
     const { data } = await supabase
@@ -87,6 +83,10 @@ export default function Packages({ businessSpaceId, userRole }) {
     setPackages(data || [])
     setLoading(false)
   }
+
+  useEffect(() => {
+    if (businessSpaceId) fetchPackages()
+  }, [businessSpaceId])
 
   async function fetchTimeline(packageId) {
     const { data } = await supabase
@@ -142,6 +142,8 @@ export default function Packages({ businessSpaceId, userRole }) {
     fetchPackages()
   }
 
+  // Not wired to any button yet: packages can't currently be deleted in the UI.
+  // eslint-disable-next-line no-unused-vars
   async function deletePackage(id) {
     await supabase.from('event_packages').delete().eq('id', id)
     fetchPackages()

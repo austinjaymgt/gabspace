@@ -54,10 +54,6 @@ export default function ProDev({ businessSpaceId, userRole, session }) {
     certificate_url: '',
   })
 
-  useEffect(() => {
-    if (businessSpaceId) fetchItems()
-  }, [businessSpaceId])
-
   async function fetchItems() {
     setLoading(true)
     const { data } = await supabase
@@ -68,6 +64,10 @@ export default function ProDev({ businessSpaceId, userRole, session }) {
     setItems(data || [])
     setLoading(false)
   }
+
+  useEffect(() => {
+    if (businessSpaceId) fetchItems()
+  }, [businessSpaceId])
 
   async function saveItem() {
     if (!form.title || !form.member_name || !form.type) return

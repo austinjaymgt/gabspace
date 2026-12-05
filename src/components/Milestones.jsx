@@ -37,14 +37,14 @@ export default function Milestones({ projectId, businessSpaceId }) {
   const [editingId, setEditingId] = useState(null)
   const [editDraft, setEditDraft] = useState({ title: '', target_date: '' })
 
-  useEffect(() => { fetchItems() }, [])
-
   async function fetchItems() {
     setLoading(true)
     const { data } = await supabase.from('project_milestones').select('*').eq('project_id', projectId).order('target_date', { ascending: true, nullsFirst: false })
     setItems(data || [])
     setLoading(false)
   }
+
+  useEffect(() => { fetchItems() }, [])
 
   async function addItem() {
     if (!form.title.trim()) return

@@ -70,10 +70,6 @@ export default function Snapshot({ businessSpaceId, userRole, onNavigate }) {
 
   const isDirector = ['owner', 'co-owner'].includes(userRole)
 
-  useEffect(() => {
-    if (businessSpaceId) fetchAll()
-  }, [businessSpaceId])
-
   async function fetchAll() {
     setLoading(true)
     const [expenseRes, revenueRes, invoiceRes] = await Promise.all([
@@ -95,6 +91,10 @@ export default function Snapshot({ businessSpaceId, userRole, onNavigate }) {
     )
     setLoading(false)
   }
+
+  useEffect(() => {
+    if (businessSpaceId) fetchAll()
+  }, [businessSpaceId])
 
   if (!isDirector) {
     return (

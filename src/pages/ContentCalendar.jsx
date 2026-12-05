@@ -9,7 +9,7 @@ export default function ContentCalendar({ businessSpaceId }) {
   const [items, setItems] = useState([])
   const [campaigns, setCampaigns] = useState([])
   const [projects, setProjects] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [view, setView] = useState('list')
   const [currentMonth, setCurrentMonth] = useState(new Date())
@@ -53,13 +53,6 @@ export default function ContentCalendar({ businessSpaceId }) {
     'Other': '#888',
   }
 
-  useEffect(() => {
-    if (!businessSpaceId) return
-    fetchItems()
-    fetchCampaigns()
-    fetchProjects()
-  }, [businessSpaceId])
-
   async function fetchItems() {
     setLoading(true)
     const { data, error } = await supabase
@@ -80,6 +73,13 @@ export default function ContentCalendar({ businessSpaceId }) {
     const { data } = await supabase.from('projects').select('id, title').eq('business_space_id', businessSpaceId)
     if (data) setProjects(data)
   }
+
+  useEffect(() => {
+    if (!businessSpaceId) return
+    fetchItems()
+    fetchCampaigns()
+    fetchProjects()
+  }, [businessSpaceId])
 
   async function handleSave() {
     setSaving(true)

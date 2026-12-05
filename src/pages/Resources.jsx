@@ -7,7 +7,7 @@ import Modal from '../components/Modal'
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024 // 50 MB
 
-export default function Resources({ businessSpaceId, session }) {
+export default function Resources({ businessSpaceId }) {
   const [resources, setResources] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
@@ -128,7 +128,7 @@ if (form.kind === 'link') payload.url = normalizeUrl(form.url)
           // To avoid the constraint headache, we build the storage path BEFORE
           // insert using a pre-generated UUID.
           const resourceId = crypto.randomUUID()
-          const safeName = form.file.name.replace(/[^\w.\-]/g, '_')
+          const safeName = form.file.name.replace(/[^\w.-]/g, '_')
           const filePath = `${businessSpaceId}/${resourceId}/${safeName}`
 
           // 1. Upload to storage

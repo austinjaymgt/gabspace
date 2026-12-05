@@ -43,8 +43,6 @@ export default function EventBrainstorm({ businessSpaceId, session }) {
   const [editForm, setEditForm] = useState(emptyEditForm)
   const [editSaving, setEditSaving] = useState(false)
 
-  useEffect(() => { fetchConcepts() }, [businessSpaceId])
-
   async function fetchConcepts() {
     if (!businessSpaceId) return
     setLoadingConcepts(true)
@@ -58,6 +56,8 @@ export default function EventBrainstorm({ businessSpaceId, session }) {
     if (data) setConcepts(data)
     setLoadingConcepts(false)
   }
+
+  useEffect(() => { fetchConcepts() }, [businessSpaceId])
 
   async function handleCapture() {
     if (!captureText.trim() || !businessSpaceId) return

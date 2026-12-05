@@ -114,14 +114,6 @@ export default function SubHeader({ currentPage, onNavigate, session, businessSp
   const isPhone = useIsMobile()
   const activeCategory = isPhone ? findCategory(currentPage) : null
 
-  useEffect(() => {
-    if (session) fetchSettings()
-  }, [session])
-
-  useEffect(() => {
-    if (businessSpaceId) fetchBusiness()
-  }, [businessSpaceId])
-
   async function fetchSettings() {
     const { data } = await supabase
       .from('user_settings')
@@ -131,6 +123,10 @@ export default function SubHeader({ currentPage, onNavigate, session, businessSp
     setSettings(data)
   }
 
+  useEffect(() => {
+    if (session) fetchSettings()
+  }, [session])
+
   async function fetchBusiness() {
     const { data } = await supabase
       .from('business_spaces')
@@ -139,6 +135,10 @@ export default function SubHeader({ currentPage, onNavigate, session, businessSp
       .single()
     setBusiness(data)
   }
+
+  useEffect(() => {
+    if (businessSpaceId) fetchBusiness()
+  }, [businessSpaceId])
 
   async function toggleFavorite(path) {
     const current = (settings?.favorites || ['dashboard', 'allclients', 'projects'])

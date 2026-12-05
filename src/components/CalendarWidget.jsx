@@ -47,8 +47,6 @@ export default function CalendarWidget() {
   const [selected, setSelected] = useState(null) // selected day key
   const [activeFilters, setActiveFilters] = useState(Object.keys(SOURCES))
 
-  useEffect(() => { fetchAll() }, [])
-
   async function fetchAll() {
     setLoading(true)
     const [
@@ -85,6 +83,8 @@ export default function CalendarWidget() {
     setEvents(items)
     setLoading(false)
   }
+
+  useEffect(() => { fetchAll() }, [])
 
   // Group events by date key
   const eventsByDate = useMemo(() => {

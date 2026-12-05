@@ -27,14 +27,14 @@ export default function Staffing({ eventId, businessSpaceId }) {
   const [form, setForm] = useState({ role: '', person_name: '', status: 'needed', notes: '' })
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => { fetchStaff() }, [])
-
   async function fetchStaff() {
     setLoading(true)
     const { data } = await supabase.from('event_staffing').select('*').eq('project_id', eventId).order('created_at', { ascending: true })
     setStaff(data || [])
     setLoading(false)
   }
+
+  useEffect(() => { fetchStaff() }, [])
 
   async function addStaff() {
     if (!form.role) return

@@ -15,7 +15,7 @@ function fmt(n) {
   return Number(n || 0).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 }
 
-export default function Briefs({ businessSpaceId, userRole, session }) {
+export default function Briefs({ businessSpaceId, session }) {
   const [briefs, setBriefs] = useState([])
   const [packages, setPackages] = useState([])
   const [projects, setProjects] = useState([])
@@ -42,10 +42,6 @@ export default function Briefs({ businessSpaceId, userRole, session }) {
     status: 'draft',
   })
 
-  useEffect(() => {
-    if (businessSpaceId) fetchAll()
-  }, [businessSpaceId])
-
   async function fetchAll() {
     setLoading(true)
     const [briefsRes, packagesRes, projectsRes] = await Promise.all([
@@ -58,6 +54,10 @@ export default function Briefs({ businessSpaceId, userRole, session }) {
     setProjects(projectsRes.data || [])
     setLoading(false)
   }
+
+  useEffect(() => {
+    if (businessSpaceId) fetchAll()
+  }, [businessSpaceId])
 
   async function fetchPackageTimeline(packageId) {
     const { data } = await supabase

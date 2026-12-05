@@ -20,12 +20,6 @@ export default function Events({ businessSpaceId }) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
 
-  useEffect(() => {
-    if (!businessSpaceId) return
-    fetchEvents()
-    fetchProjects()
-  }, [businessSpaceId])
-
   async function fetchEvents() {
     setLoading(true)
     const { data, error } = await supabase
@@ -44,6 +38,12 @@ export default function Events({ businessSpaceId }) {
       .eq('business_space_id', businessSpaceId)
     if (data) setProjects(data)
   }
+
+  useEffect(() => {
+    if (!businessSpaceId) return
+    fetchEvents()
+    fetchProjects()
+  }, [businessSpaceId])
 
   async function handleSave() {
     setSaving(true)

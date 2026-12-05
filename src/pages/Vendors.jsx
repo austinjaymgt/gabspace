@@ -30,8 +30,6 @@ export default function Vendors({ businessSpaceId }) {
   const [search, setSearch] = useState('')
   const [activeCategory, setActiveCategory] = useState('all')
 
-  useEffect(() => { if (businessSpaceId) fetchVendors() }, [businessSpaceId])
-
   async function fetchVendors() {
     setLoading(true)
     const { data, error } = await supabase
@@ -42,6 +40,8 @@ export default function Vendors({ businessSpaceId }) {
     if (!error) setVendors(data)
     setLoading(false)
   }
+
+  useEffect(() => { if (businessSpaceId) fetchVendors() }, [businessSpaceId])
 
   function openAddForm() {
     setEditingVendor(null)

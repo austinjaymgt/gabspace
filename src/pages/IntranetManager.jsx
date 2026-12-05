@@ -4,7 +4,7 @@ import { theme as t } from '../theme'
 
 const TAGS = ['Leadership', 'HR', 'Benefits', 'New Policy', 'Culture', 'Operations', 'General']
 
-export default function IntranetManager({ businessSpaceId, userRole }) {
+export default function IntranetManager() {
   const [activeTab, setActiveTab] = useState('announcements')
 
   // Announcements
@@ -16,7 +16,7 @@ export default function IntranetManager({ businessSpaceId, userRole }) {
 
   // Config (galleries, channels, links, spotlight)
   const [config, setConfig] = useState({})
-  const [configLoading, setConfigLoading] = useState(true)
+  const [, setConfigLoading] = useState(true)
 
   // Spotlight form
   const [spotlightForm, setSpotlightForm] = useState({ name: '', role: '', quote: '' })
@@ -36,10 +36,6 @@ export default function IntranetManager({ businessSpaceId, userRole }) {
   const [showLinkForm, setShowLinkForm] = useState(false)
   const [linkForm, setLinkForm] = useState({ label: '', url: '' })
   const [editingLinkIdx, setEditingLinkIdx] = useState(null)
-
-  useEffect(() => { fetchAnnouncements() }, [])
-  useEffect(() => { fetchConfig() }, [])
-
   async function fetchAnnouncements() {
     const { data } = await supabase
       .from('announcements')
@@ -47,6 +43,8 @@ export default function IntranetManager({ businessSpaceId, userRole }) {
       .order('published_at', { ascending: false })
     setAnnouncements(data || [])
   }
+
+  useEffect(() => { fetchAnnouncements() }, [])
 
   async function fetchConfig() {
     setConfigLoading(true)
@@ -57,6 +55,8 @@ export default function IntranetManager({ businessSpaceId, userRole }) {
     if (map.staff_spotlight) setSpotlightForm(map.staff_spotlight)
     setConfigLoading(false)
   }
+
+  useEffect(() => { fetchConfig() }, [])
 
   async function upsertConfig(key, value) {
     await supabase

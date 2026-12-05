@@ -39,8 +39,6 @@ export default function Assets({ businessSpaceId }) {
     'Other': '📦',
   }
 
-  useEffect(() => { if (businessSpaceId) fetchAssets() }, [businessSpaceId])
-
   async function fetchAssets() {
     setLoading(true)
     const { data, error } = await supabase
@@ -51,6 +49,8 @@ export default function Assets({ businessSpaceId }) {
     if (!error) setAssets(data)
     setLoading(false)
   }
+
+  useEffect(() => { if (businessSpaceId) fetchAssets() }, [businessSpaceId])
 
   async function handleSave() {
     setSaving(true)

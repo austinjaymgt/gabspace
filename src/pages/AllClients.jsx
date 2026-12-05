@@ -23,15 +23,10 @@ export default function Clients({ businessSpaceId }) {
   const [form, setForm] = useState({ name: '', company: '', email: '', phone: '', status: 'active' })
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
-  const [portalToken, setPortalToken] = useState(null)
-  const [portalUpdates, setPortalUpdates] = useState([])
-  const [copied, setCopied] = useState(false)
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState('created_at')
   const [filterStatus, setFilterStatus] = useState('all')
   const isMobile = useIsMobile()
-
-  useEffect(() => { if (businessSpaceId) fetchClients() }, [businessSpaceId])
 
   async function fetchClients() {
     setLoading(true)
@@ -44,46 +39,7 @@ export default function Clients({ businessSpaceId }) {
     setLoading(false)
   }
 
-  async function fetchPortalData(clientId) {
-    const { data: tokenData } = await supabase
-      .from('portal_tokens')
-      .select('*')
-      .eq('client_id', clientId)
-      .maybeSingle()
-    setPortalToken(tokenData)
-    const { data: updates } = await supabase
-      .from('portal_updates')
-      .select('*')
-      .eq('client_id', clientId)
-      .order('created_at', { ascending: false })
-    setPortalUpdates(updates || [])
-  }
-
-  async function generatePortalLink(clientId) {
-  const { data: existing } = await supabase
-    .from('portal_tokens').select('*').eq('client_id', clientId).maybeSingle()
-  if (existing) { setPortalToken(existing); return }
-  const { data: { user } } = await supabase.auth.getUser()
-  const token = Math.random().toString(36).substring(2) + Math.random().toString(36).substring(2)
-  const { data } = await supabase
-    .from('portal_tokens')
-    .insert({ client_id: clientId, user_id: user.id, business_space_id: businessSpaceId, token })
-    .select().single()
-  setPortalToken(data)
-}
-
-  async function regeneratePortalLink(clientId) {
-    if (!confirm('This will invalidate the old link. Are you sure?')) return
-    await supabase.from('portal_tokens').delete().eq('client_id', clientId)
-    setPortalToken(null)
-    await generatePortalLink(clientId)
-  }
-
-  function copyPortalLink(token) {
-    navigator.clipboard.writeText(`${window.location.origin}/portal/${token}`)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
+  useEffect(() => { if (businessSpaceId) fetchClients() }, [businessSpaceId])
 
   async function handleSave() {
   setSaving(true)
@@ -123,8 +79,6 @@ export default function Clients({ businessSpaceId }) {
 
   function handleBack() {
     setSelectedClient(null)
-    setPortalToken(null)
-    setPortalUpdates([])
     setEditMode(false)
   }
 
@@ -277,7 +231,7 @@ export default function Clients({ businessSpaceId }) {
               <div
                 key={client.id}
                 style={styles.clientCard}
-                onClick={() => { setSelectedClient(client); fetchPortalData(client.id) }}
+                onClick={() => setSelectedClient(client)}
               >
                 <div style={styles.clientCardTop}>
                   <span style={styles.clientName}>
@@ -311,7 +265,7 @@ export default function Clients({ businessSpaceId }) {
               <div
                 key={client.id}
                 style={styles.tableRow}
-                onClick={() => { setSelectedClient(client); fetchPortalData(client.id) }}
+                onClick={() => setSelectedClient(client)}
               >
                 <span style={styles.clientName}>
                   <div style={styles.avatar}>{client.name.charAt(0).toUpperCase()}</div>

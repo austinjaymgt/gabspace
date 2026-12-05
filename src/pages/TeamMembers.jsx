@@ -14,8 +14,6 @@ export default function TeamMembers({ businessSpaceId, onNavigate }) {
   const [inviteSent, setInviteSent] = useState(false)
   const [memberError, setMemberError] = useState(null)
 
-  useEffect(() => { if (businessSpaceId) { fetchMembers(); fetchInvites() } }, [businessSpaceId])
-
   async function fetchMembers() {
     const { data: memberRows } = await supabase
       .from('business_space_members')
@@ -44,6 +42,8 @@ export default function TeamMembers({ businessSpaceId, onNavigate }) {
       .order('created_at', { ascending: false })
     if (data) setInvites(data)
   }
+
+  useEffect(() => { if (businessSpaceId) { fetchMembers(); fetchInvites() } }, [businessSpaceId])
 
   async function handleInvite() {
     if (!inviteEmail) return setInviteError('Enter an email address.')

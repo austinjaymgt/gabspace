@@ -145,10 +145,6 @@ export default function TeamGoals({ businessSpaceId, userRole }) {
   const ro = !isOwnerOrAdmin
 
   useEffect(() => {
-    if (businessSpaceId) fetchGoals()
-  }, [businessSpaceId, activePeriod])
-
-  useEffect(() => {
     const onKey = e => { if (e.key === 'Escape') { setOpenGoalId(null); setShowNewForm(false) } }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
@@ -170,6 +166,10 @@ export default function TeamGoals({ businessSpaceId, userRole }) {
     setGoals(normalized)
     setLoading(false)
   }
+
+  useEffect(() => {
+    if (businessSpaceId) fetchGoals()
+  }, [businessSpaceId, activePeriod])
 
   const activeGoal = openGoalId ? goals.find(g => g.id === openGoalId) : null
   const activeSubs = activeGoal?.subtasks || []
@@ -506,7 +506,6 @@ export default function TeamGoals({ businessSpaceId, userRole }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {visibleGoals.map(goal => {
             const c = categoryStyles[goal.category] || categoryStyles.team
-            const subs = goal.subtasks || []
             const progress = goalProgress(goal)
             const chip = dueChip(goal)
             const isDetailOpen = openGoalId === goal.id
