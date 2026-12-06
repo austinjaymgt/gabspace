@@ -9,6 +9,7 @@ import { cancelSubscription } from '../utils/checkout'
 import PasswordRequirements, { unmetPasswordRequirement } from '../components/PasswordRequirements'
 import { DirectoryListingSettings, TagAlertsSettings } from '../components/community/CommunitySettings'
 import ConnectedApps from '../components/ConnectedApps'
+import { apiUrl, isNative } from '../lib/native'
 
 function SectionCard({ title, subtitle, titleColor, borderColor, defaultOpen = false, children }) {
   const [open, setOpen] = useState(defaultOpen)
@@ -180,7 +181,7 @@ export default function Settings({ session, businessSpaceId, userRole, onBusines
 
     const token = updateData?.session?.access_token || session?.access_token
     if (token) {
-      fetch('/api/send-password-changed-email', {
+      fetch(apiUrl('/api/send-password-changed-email'), {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       }).catch(() => {})
@@ -750,7 +751,9 @@ export default function Settings({ session, businessSpaceId, userRole, onBusines
             )}
           </div>
         )}
-        {subscription && !subscription.cancel_at_period_end && (
+        {/* Hidden in the iOS/Android app: app stores don't allow managing an
+            outside (Stripe) subscription in-app. Still available on the web. */}
+        {!isNative && subscription && !subscription.cancel_at_period_end && (
           <div style={{ padding: '24px', borderBottom: `1px solid ${t.colors.borderLight}` }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
               <div>

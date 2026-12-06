@@ -1,0 +1,20 @@
+{
+  "appId": "io.gabspace.app",
+  "appName": "gabspace",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#160814"
+  },
+  "android": {
+    "backgroundColor": "#160814"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": false,
+      "backgroundColor": "#160814",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP"
+    }
+  }
+}

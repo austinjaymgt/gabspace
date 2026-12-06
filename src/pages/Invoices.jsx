@@ -6,6 +6,7 @@ import { quarterFromDate, quarterInfoFromDate, formatDate, resolveDateRange, isD
 import DateRangeFilter from '../components/DateRangeFilter'
 import { Icon } from '../components/Icon'
 import Modal from '../components/Modal'
+import { publicOrigin, shareOrCopy } from '../lib/native'
 
 const TYPE_TAG = {
   invoice: { label: 'Invoice', bg: t.colors.primaryLight, color: t.colors.primary },
@@ -439,7 +440,7 @@ export default function Invoices({ businessSpaceId }) {
     let cancelled = false
     setShareLoading(true)
     ensurePortalLink(selectedInvoice.client_id).then(token => {
-      if (!cancelled && token) setShareUrl(`${window.location.origin}?portal=${token}&invoice=${selectedInvoice.id}`)
+      if (!cancelled && token) setShareUrl(`${publicOrigin()}?portal=${token}&invoice=${selectedInvoice.id}`)
       if (!cancelled) setShareLoading(false)
     })
     return () => { cancelled = true }
@@ -455,7 +456,7 @@ export default function Invoices({ businessSpaceId }) {
 
   async function handleCopyShareLink() {
     if (!shareUrl) return
-    await navigator.clipboard.writeText(shareUrl)
+    if (await shareOrCopy({ url: shareUrl, title: 'Invoice' }) !== 'copied') return
     setCopied(true)
     setTimeout(() => setCopied(false), 1500)
   }

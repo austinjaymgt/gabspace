@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">gabspace</string>
+    <string name="title_activity_main">gabspace</string>
+    <string name="package_name">io.gabspace.app</string>
+    <string name="custom_url_scheme">io.gabspace.app</string>
+</resources>

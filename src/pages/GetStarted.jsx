@@ -4,6 +4,7 @@ import { theme as t } from '../theme'
 import gabspaceLockup from '../assets/gabspace-lockup-dark-bg.svg'
 import PasswordRequirements from '../components/PasswordRequirements'
 import SupportFooter from '../components/SupportFooter'
+import { publicOrigin } from '../lib/native'
 
 // A plain light radial — NOT var(--gradient-bg), which under
 // .force-light-theme resolves to the dark plum brand gradient (intentional
@@ -63,7 +64,7 @@ export default function GetStarted({ onBackToLogin }) {
       password,
       options: {
         data: { full_name: fullName, workspace_name: workspaceName },
-        emailRedirectTo: `${window.location.origin}/welcome`,
+        emailRedirectTo: `${publicOrigin()}/welcome`,
       },
     })
 

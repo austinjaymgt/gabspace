@@ -21,6 +21,7 @@ import PasswordRequirements from './components/PasswordRequirements'
 import SupportFooter from './components/SupportFooter'
 import PageLoading from './components/PageLoading'
 import PageBackdrop from './components/PageBackdrop'
+import { publicOrigin, apiUrl } from './lib/native'
 
 // Pages load on demand so the first paint only ships the shell; the
 // service worker precaches every chunk, so later visits and offline use
@@ -343,7 +344,7 @@ const WELCOME_SPLASH_MS = 2600
     setLoading(true)
     setError(null)
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin,
+      redirectTo: publicOrigin(),
     })
     if (resetError) setError(resetError.message)
     else setResetSent(true)
@@ -370,7 +371,7 @@ const WELCOME_SPLASH_MS = 2600
     // over a non-critical email hiccup.
     const token = updateData?.session?.access_token || session?.access_token
     if (token) {
-      fetch('/api/send-password-changed-email', {
+      fetch(apiUrl('/api/send-password-changed-email'), {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       }).catch(() => {})
