@@ -10,7 +10,10 @@ export default defineConfig({
       // New builds install in the background and take over on the next
       // load; a stale tab that misses a chunk reloads itself (see main.jsx).
       registerType: 'autoUpdate',
-      injectRegister: 'script-defer',
+      // Registered from main.jsx, and only on the web: the iOS/Android app
+      // already ships every file, and a service worker there would keep
+      // serving the old build after an app update.
+      injectRegister: null,
       // public/site.webmanifest is the source of truth, linked from index.html.
       manifest: false,
       workbox: {

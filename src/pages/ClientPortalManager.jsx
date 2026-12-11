@@ -3,6 +3,7 @@ import { supabase } from '../supabaseClient'
 import { theme as t } from '../theme'
 import { fetchPortalActivity, markProjectViewed as markProjectViewedRemote } from '../utils/portalActivity'
 import { broadcastPortalProjectChange } from '../utils/portalRealtime'
+import { publicOrigin, shareOrCopy } from '../lib/native'
 
 const STATUS_COLORS = {
   draft:          { bg: t.colors.bgHover,      color: t.colors.textSecondary, label: 'Draft' },
@@ -271,9 +272,9 @@ export default function ClientPortalManager({ businessSpaceId, session, onPortal
     }
   }
 
-  function copyLink(token) {
-    const url = `${window.location.origin}?portal=${token}`
-    navigator.clipboard.writeText(url)
+  async function copyLink(token) {
+    const url = `${publicOrigin()}?portal=${token}`
+    if (await shareOrCopy({ url, title: 'Client portal' }) !== 'copied') return
     setCopied(token)
     setTimeout(() => setCopied(null), 2000)
   }

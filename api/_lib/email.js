@@ -1,4 +1,4 @@
-// Shared with api/stripe-webhook.js and api/send-password-changed-email.js.
+// Used by api/send-password-changed-email.js.
 // Kept in sync by hand with the Deno version in
 // supabase/functions/invite-user/index.ts — different runtime/module system,
 // so it can't be imported directly, but every transactional email should

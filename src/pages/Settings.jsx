@@ -5,10 +5,10 @@ import { Icon } from '../components/Icon'
 import Toggle from '../components/Toggle'
 import { MODULE_DEFS, MODULE_DATA_TABLES, getModules, loadModules, setModules as persistModules, toggleModuleState } from '../utils/businessModules'
 import RoleBadge from '../components/RoleBadge'
-import { cancelSubscription } from '../utils/checkout'
 import PasswordRequirements, { unmetPasswordRequirement } from '../components/PasswordRequirements'
 import { DirectoryListingSettings, TagAlertsSettings } from '../components/community/CommunitySettings'
 import ConnectedApps from '../components/ConnectedApps'
+import { apiUrl } from '../lib/native'
 
 function SectionCard({ title, subtitle, titleColor, borderColor, defaultOpen = false, children }) {
   const [open, setOpen] = useState(defaultOpen)
@@ -49,15 +49,6 @@ async function fetchUserSettings(userId) {
     .eq('user_id', userId)
     .maybeSingle()
   return data
-}
-
-async function fetchSubscription(userId) {
-  const { data } = await supabase
-    .from('subscriptions')
-    .select('status, cancel_at_period_end, current_period_end')
-    .eq('owner_id', userId)
-    .maybeSingle()
-  return data || null
 }
 
 async function fetchBusinessIdentity(businessSpaceId, userId) {
@@ -132,10 +123,6 @@ export default function Settings({ session, businessSpaceId, userRole, onBusines
   const [archiving, setArchiving] = useState(false)
   const [archiveError, setArchiveError] = useState(null)
 
-  // Legacy paid subscription — kept only so anyone still billed can cancel.
-  const [subscription, setSubscription] = useState(null)
-  const [canceling, setCanceling] = useState(false)
-  const [subscriptionError, setSubscriptionError] = useState(null)
 
   // Modules
   const [modules, setModulesState] = useState(getModules(businessSpaceId))
@@ -180,7 +167,7 @@ export default function Settings({ session, businessSpaceId, userRole, onBusines
 
     const token = updateData?.session?.access_token || session?.access_token
     if (token) {
-      fetch('/api/send-password-changed-email', {
+      fetch(apiUrl('/api/send-password-changed-email'), {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       }).catch(() => {})
@@ -209,13 +196,11 @@ export default function Settings({ session, businessSpaceId, userRole, onBusines
   }
 
   const refreshSettings = () => fetchUserSettings(userId).then(applySettings)
-  const refreshSubscription = () => fetchSubscription(userId).then(setSubscription)
   const refreshBusinessIdentity = () => fetchBusinessIdentity(businessSpaceId, userId).then(applyBusinessIdentity)
 
   useEffect(() => {
     let cancelled = false
     fetchUserSettings(userId).then(data => { if (!cancelled) applySettings(data) })
-    fetchSubscription(userId).then(data => { if (!cancelled) setSubscription(data) })
     return () => { cancelled = true }
   }, [userId])
 
@@ -252,18 +237,6 @@ export default function Settings({ session, businessSpaceId, userRole, onBusines
     }
   }
 
-  async function handleCancelSubscription() {
-    if (!window.confirm("Cancel your old paid subscription? gabspace is free now, so you keep full access and nothing is deleted.")) return
-    setCanceling(true)
-    setSubscriptionError(null)
-    try {
-      await cancelSubscription({ userId })
-      await refreshSubscription()
-    } catch (err) {
-      setSubscriptionError(err.message)
-    }
-    setCanceling(false)
-  }
 
   async function handleSave() {
     setSaving(true)
@@ -709,11 +682,6 @@ export default function Settings({ session, businessSpaceId, userRole, onBusines
               )
             )}
           </div>
-          {subscriptionError && (
-            <div style={{ padding: '10px 14px', borderRadius: t.radius.md, backgroundColor: t.colors.dangerLight, color: t.colors.danger, fontSize: t.fontSizes.sm }}>
-              {subscriptionError}
-            </div>
-          )}
         </div>
       </SectionCard>
 
@@ -748,32 +716,6 @@ export default function Settings({ session, businessSpaceId, userRole, onBusines
                 {archiveError}
               </div>
             )}
-          </div>
-        )}
-        {subscription && !subscription.cancel_at_period_end && (
-          <div style={{ padding: '24px', borderBottom: `1px solid ${t.colors.borderLight}` }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-              <div>
-                <div style={{ fontSize: t.fontSizes.base, fontWeight: '500', color: t.colors.textPrimary, marginBottom: '4px' }}>Cancel subscription</div>
-                <div style={{ fontSize: t.fontSizes.sm, color: t.colors.textTertiary, maxWidth: '380px' }}>
-                  gabspace is free now — this stops any remaining charges from your old paid plan. You keep full access.
-                </div>
-              </div>
-              <button
-                onClick={handleCancelSubscription}
-                disabled={canceling}
-                style={{
-                  padding: '10px 20px', borderRadius: t.radius.full,
-                  border: `1px solid ${t.colors.danger}`,
-                  backgroundColor: t.colors.bgCard, color: t.colors.danger,
-                  fontSize: t.fontSizes.sm, fontWeight: '500',
-                  cursor: canceling ? 'not-allowed' : 'pointer', fontFamily: t.fonts.sans, whiteSpace: 'nowrap',
-                  opacity: canceling ? 0.6 : 1,
-                }}
-              >
-                {canceling ? 'Canceling…' : 'Cancel subscription'}
-              </button>
-            </div>
           </div>
         )}
         <div style={{ padding: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>

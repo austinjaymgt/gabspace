@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { setThemeIsDark } from './lib/native'
 
 const ThemeContext = createContext(null)
 
@@ -12,6 +13,7 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light')
     localStorage.setItem('gabspace-theme', isDark ? 'dark' : 'light')
+    setThemeIsDark(isDark)
   }, [isDark])
 
   // Sync with OS-level preference changes

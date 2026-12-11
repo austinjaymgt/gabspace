@@ -4,7 +4,14 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { ThemeProvider } from './ThemeContext.jsx'
 import SplashScreen from './components/SplashScreen'
 import OfflineBanner from './components/OfflineBanner'
+import { isNative, initNativeShell } from './lib/native'
 import './index.css'
+
+if (isNative) {
+  initNativeShell()
+} else {
+  import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true }))
+}
 
 // After a deploy, a tab still running the old build can ask for a page chunk
 // whose hashed filename no longer exists. Reload once to pick up the new

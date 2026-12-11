@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { enterDarkPage } from '../lib/native'
 
 // iPhone home-screen apps paint the area behind the clock and battery from
 // the page's <body> colour, which is light. On the dark full-screen pages
@@ -11,8 +12,10 @@ export default function PageBackdrop({ color }) {
     const prevBg = body.style.backgroundColor
     const prevTheme = meta?.getAttribute('content')
     body.style.backgroundColor = color
+    const leaveDarkPage = enterDarkPage()
     meta?.setAttribute('content', color)
     return () => {
+      leaveDarkPage()
       body.style.backgroundColor = prevBg
       if (meta && prevTheme) meta.setAttribute('content', prevTheme)
     }

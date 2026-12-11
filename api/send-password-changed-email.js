@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { escapeHtml, emailShell, sendEmail } from './_lib/email.js';
+import { allowAppCors } from './_lib/cors.js';
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -7,6 +8,7 @@ const supabase = createClient(
 );
 
 export default async function handler(req, res) {
+  if (allowAppCors(req, res)) return;
   if (req.method !== 'POST') return res.status(405).end();
 
   // Identify the caller from their own access token rather than trusting a

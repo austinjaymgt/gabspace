@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../supabaseClient'
 import { theme as t } from '../theme'
 import { parseLocalDate, formatDate as formatDateShared } from '../utils/dates'
+import { publicOrigin } from '../lib/native'
 
 function startOfToday() {
   const d = new Date()
@@ -267,7 +268,7 @@ function RunOfShow({ eventId, eventTitle, eventDate, venue, businessSpaceId }) {
   }
 
   function handleShare() {
-    const shareUrl = `${window.location.origin}/run-of-show.html?event=${eventId}`
+    const shareUrl = `${publicOrigin()}/run-of-show.html?event=${eventId}`
     navigator.clipboard.writeText(shareUrl).then(() => alert('Share link copied!\n\nDeploy run-of-show.html to your public folder to activate.'))
   }
 
