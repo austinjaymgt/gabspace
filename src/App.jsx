@@ -171,8 +171,7 @@ const WELCOME_SPLASH_MS = 2600
   }, [showWelcomeSplash])
 
   // Orbi tour + Getting Started checklist — driven by user_settings rather
-  // than the URL, since a new owner lands on /billing/success after paying,
-  // never /welcome. Re-evaluated on business switch, since the role can
+  // than the URL. Re-evaluated on business switch, since the role can
   // differ per business.
   //
   // The tour auto-starts only for brand-new accounts (onboarding_intro_seen

@@ -51,7 +51,6 @@ the app gets the new build.
 | `/api/...` calls | same site | `https://app.gabspace.io/api/...` (CORS allowed in `api/_lib/cors.js`) |
 | "Copy link" on portals and invoices | copies | opens the share sheet |
 | Offline service worker | on | off (the app ships its files) |
-| Old Stripe "Cancel subscription" in Settings | shown to legacy payers | hidden (app-store rule) |
 | Status bar text | n/a | light on dark screens, dark on light ones |
 
 ## Still to do (Phase B, needs the Apple/Google accounts)
