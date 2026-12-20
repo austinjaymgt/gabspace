@@ -454,6 +454,16 @@ const WELCOME_SPLASH_MS = 2600
     setPortalActivityVersion(v => v + 1)
   }
 
+  // Opens a page on one specific record (e.g. an Orbi alert's "View
+  // project"). The nonce lets the same record be opened again after the
+  // user has backed out of it.
+  const [recordTarget, setRecordTarget] = useState({ page: null, id: null, nonce: 0 })
+  function openRecord(page, id) {
+    setRecordTarget(prev => ({ page, id, nonce: prev.nonce + 1 }))
+    setCurrentPage(page)
+  }
+  const projectTarget = recordTarget.page === 'projects' && currentPage === 'projects' && recordTarget.id ? recordTarget : null
+
   function openCommunity(page, id = null) {
     setCommunityTarget({ page, id })
     setCurrentPage(page)
@@ -501,7 +511,7 @@ function renderPage() {
   return <Resources {...pageProps} />
 
       case 'projects':
-        return isStaff ? <Projects {...pageProps} /> : <AccessDenied />
+        return isStaff ? <Projects {...pageProps} openTarget={projectTarget} /> : <AccessDenied />
       case 'events':
         return isStaff ? <Events {...pageProps} /> : <AccessDenied />
       case 'my-events':
@@ -915,7 +925,7 @@ function renderPage() {
     <div style={{ minHeight: '100vh', backgroundColor: t.colors.bg, backgroundImage: 'var(--gradient-bg)', fontFamily: t.fonts.sans, display: 'flex' }}>
       {overlays}
 {!isMobile && <Sidebar currentPage={currentPage} onNavigate={setCurrentPage} isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} userRole={userRole} onLogout={handleLogout} collapsed={sidebarCollapsed && !tourActive} onToggleCollapse={() => setSidebarCollapsed(p => !p)} businessSpaceId={businessSpaceId} portalActivityVersion={portalActivityVersion} isPlatformAdmin={isPlatformAdmin} />}      <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: '100vh', minWidth: 0, paddingBottom: isMobile ? 'calc(60px + env(safe-area-inset-bottom))' : 0 }}>
-        <TopBar session={session} onLogout={handleLogout} currentPage={currentPage} onMenuClick={() => setSidebarOpen(true)} onNavigate={setCurrentPage} userRole={userRole} businessSpaceId={businessSpaceId} onSwitchBusinessSpace={handleBusinessSpaceSwitch} onOpenCreateBusinessFlow={() => setShowAddBusinessFlow(true)} onRestoreBusinessSpace={handleRestoreBusinessSpace} businessIdentityVersion={businessIdentityVersion} hideMenuButton={isMobile} portalActivityVersion={portalActivityVersion} onPortalActivityChange={bumpPortalActivity} isPlatformAdmin={isPlatformAdmin} onOpenCommunity={openCommunity} onStartTour={startTour} />
+        <TopBar session={session} onLogout={handleLogout} currentPage={currentPage} onMenuClick={() => setSidebarOpen(true)} onNavigate={setCurrentPage} userRole={userRole} businessSpaceId={businessSpaceId} onSwitchBusinessSpace={handleBusinessSpaceSwitch} onOpenCreateBusinessFlow={() => setShowAddBusinessFlow(true)} onRestoreBusinessSpace={handleRestoreBusinessSpace} businessIdentityVersion={businessIdentityVersion} hideMenuButton={isMobile} portalActivityVersion={portalActivityVersion} onPortalActivityChange={bumpPortalActivity} isPlatformAdmin={isPlatformAdmin} onOpenCommunity={openCommunity} onOpenRecord={openRecord} onStartTour={startTour} />
         <SubHeader currentPage={currentPage} onNavigate={setCurrentPage} session={session} businessSpaceId={businessSpaceId} />
         <div style={{ flex: 1 }}>
           <Suspense fallback={<PageLoading />}>

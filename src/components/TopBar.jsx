@@ -7,7 +7,7 @@ import { useIsNotDesktop } from '../hooks/useMediaQuery'
 import BusinessSpaceSwitcher from './BusinessSpaceSwitcher'
 import NotificationsPanel from './NotificationsPanel'
 
-export default function TopBar({ session, onMenuClick, onNavigate, businessSpaceId, onSwitchBusinessSpace, onOpenCreateBusinessFlow, onRestoreBusinessSpace, businessIdentityVersion, hideMenuButton, portalActivityVersion, onPortalActivityChange, isPlatformAdmin, onOpenCommunity, onStartTour }) {
+export default function TopBar({ session, onMenuClick, onNavigate, businessSpaceId, onSwitchBusinessSpace, onOpenCreateBusinessFlow, onRestoreBusinessSpace, businessIdentityVersion, hideMenuButton, portalActivityVersion, onPortalActivityChange, isPlatformAdmin, onOpenCommunity, onOpenRecord, onStartTour }) {
   const isMobile = useIsNotDesktop()
   const isDesktop = !isMobile
   const [firstName, setFirstName] = useState('')
@@ -75,7 +75,7 @@ export default function TopBar({ session, onMenuClick, onNavigate, businessSpace
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '6px' : '12px', flexShrink: 0 }}>
-        <NotificationsPanel businessSpaceId={businessSpaceId} onNavigate={onNavigate} isMobile={isMobile} portalActivityVersion={portalActivityVersion} onPortalActivityChange={onPortalActivityChange} session={session} onSwitchBusinessSpace={onSwitchBusinessSpace} onOpenCommunity={onOpenCommunity} />
+        <NotificationsPanel businessSpaceId={businessSpaceId} onNavigate={onNavigate} isMobile={isMobile} portalActivityVersion={portalActivityVersion} onPortalActivityChange={onPortalActivityChange} session={session} onSwitchBusinessSpace={onSwitchBusinessSpace} onOpenCommunity={onOpenCommunity} onOpenRecord={onOpenRecord} />
 
         <div ref={profileRef} data-tour="profile" style={{ position: 'relative', flexShrink: 0 }}>
           <div

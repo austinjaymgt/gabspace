@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../supabaseClient'
 import { theme as t, taskStatusConfig } from '../theme'
 import { formatDate } from '../utils/dates'
@@ -124,7 +124,7 @@ function ProjectsTableHeader() {
 
 // ── Main export ────────────────────────────────────────────────────────────
 
-export default function Projects({ businessSpaceId }) {
+export default function Projects({ businessSpaceId, openTarget }) {
   const [records, setRecords] = useState([])
   const [clients, setClients] = useState([])
   const [loading, setLoading] = useState(true)
@@ -143,6 +143,18 @@ export default function Projects({ businessSpaceId }) {
     project_type: '', start_date: '', end_date: '',
     budget: '', description: '', icon: '',
   })
+
+  // Opened from elsewhere on one project (an Orbi alert): select it once
+  // it's loaded. Each request carries a nonce so "Back to projects" doesn't
+  // reopen it, while clicking the same alert again does.
+  const handledTargetRef = useRef(null)
+  useEffect(() => {
+    if (!openTarget || handledTargetRef.current === openTarget.nonce) return
+    const match = records.find(r => r.id === openTarget.id)
+    if (!match) return
+    handledTargetRef.current = openTarget.nonce
+    queueMicrotask(() => setSelectedRecord(match))
+  }, [openTarget, records])
 
   async function fetchRecords() {
     setLoading(true)
@@ -250,6 +262,7 @@ export default function Projects({ businessSpaceId }) {
   if (selectedRecord) {
     return (
       <ProjectDetail
+        key={selectedRecord.id}
         record={selectedRecord}
         onBack={() => { setSelectedRecord(null); fetchRecords() }}
         onDelete={handleDelete}

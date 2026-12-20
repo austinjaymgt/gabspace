@@ -30,7 +30,7 @@ function itemIcon(item) {
   return '💬'
 }
 
-export default function NotificationsPanel({ businessSpaceId, isMobile = false, onNavigate, portalActivityVersion, onPortalActivityChange, session, onSwitchBusinessSpace, onOpenCommunity }) {
+export default function NotificationsPanel({ businessSpaceId, isMobile = false, onNavigate, portalActivityVersion, onPortalActivityChange, session, onSwitchBusinessSpace, onOpenCommunity, onOpenRecord }) {
   const [open, setOpen] = useState(false)
   const [portalTotal, setPortalTotal] = useState(0)
   // In-app notifications table (Community layer) — account-wide, unlike
@@ -188,7 +188,10 @@ export default function NotificationsPanel({ businessSpaceId, isMobile = false, 
     // active, since Orbi's feed spans every business the user is in —
     // switch into it first so the target page shows the right record.
     if (action.business_space_id) await onSwitchBusinessSpace?.(action.business_space_id)
-    onNavigate?.(action.handler)
+    // Project and milestone alerts open that exact project; everything
+    // else lands on its page.
+    if (action.handler === 'projects' && action.target_id && onOpenRecord) onOpenRecord('projects', action.target_id)
+    else onNavigate?.(action.handler)
   }
 
   const noPortalItems = !loading && items.length === 0
