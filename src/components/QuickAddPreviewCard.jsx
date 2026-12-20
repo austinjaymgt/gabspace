@@ -22,6 +22,7 @@ const QUICK_ADD_TYPE_META = {
 const QUICK_ADD_FIELD_LABELS = {
   name: 'Name', company: 'Company', email: 'Email', phone: 'Phone', note: 'Note',
   title: 'Title', due_date: 'Due date', client_name: 'Related client',
+  project_name: 'Project', phase: 'Phase',
   date: 'Date', location: 'Location', notes: 'Notes',
   project_type: 'Project type', budget: 'Budget', start_date: 'Start date',
   platform: 'Platform', scheduled_date: 'Scheduled date',
@@ -76,7 +77,7 @@ export default function QuickAddPreviewCard({ item, onChange, onRemove }) {
               />
             ) : (
               <input
-                type={key === 'due_date' || key === 'date' ? 'date' : key === 'amount' ? 'number' : 'text'}
+                type={['due_date', 'date', 'start_date', 'scheduled_date'].includes(key) ? 'date' : key === 'amount' ? 'number' : 'text'}
                 value={item.fields[key] || ''}
                 onChange={e => onChange(key, e.target.value)}
                 style={fieldInputStyle(false)}

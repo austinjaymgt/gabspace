@@ -48,23 +48,33 @@ export async function requireUser(req: Request): Promise<AuthedCaller | Response
   return { user, userClient, adminClient }
 }
 
-// Per-user hourly limit backed by ai_request_log. Logs the request when
-// it's allowed; returns a 429 Response when it isn't.
-export async function enforceRateLimit(
-  adminClient: SupabaseClient,
-  userId: string,
-  functionName: string,
-  perHour: number,
-): Promise<Response | null> {
-  const windowStart = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+async function countRequestsSince(adminClient: SupabaseClient, userId: string, functionName: string, msAgo: number) {
   const { count } = await adminClient
     .from('ai_request_log')
     .select('id', { count: 'exact', head: true })
     .eq('user_id', userId)
     .eq('function_name', functionName)
-    .gte('created_at', windowStart)
+    .gte('created_at', new Date(Date.now() - msAgo).toISOString())
+  return count || 0
+}
 
-  if ((count || 0) >= perHour) return json({ error: 'Rate limit exceeded — try again later' }, 429)
+// Per-user hourly (and optional rolling 24-hour) limit backed by
+// ai_request_log. gabspace is free, so the daily cap keeps one heavy user
+// from spending the whole Anthropic budget. Logs the request when it's
+// allowed; returns a 429 Response when it isn't.
+export async function enforceRateLimit(
+  adminClient: SupabaseClient,
+  userId: string,
+  functionName: string,
+  perHour: number,
+  perDay?: number,
+): Promise<Response | null> {
+  if (perDay && (await countRequestsSince(adminClient, userId, functionName, 24 * 60 * 60 * 1000)) >= perDay) {
+    return json({ error: "Orbi's resting after a busy day — try again tomorrow." }, 429)
+  }
+  if ((await countRequestsSince(adminClient, userId, functionName, 60 * 60 * 1000)) >= perHour) {
+    return json({ error: 'Rate limit exceeded — try again later' }, 429)
+  }
 
   await adminClient.from('ai_request_log').insert({ user_id: userId, function_name: functionName })
   return null

@@ -12,12 +12,42 @@ const TYPE_LABELS = {
   content_idea: 'content idea', vendor: 'vendor', goal: 'goal', income: 'income', expense: 'expense', invoice: 'invoice draft',
 }
 
+// Orbi checks project/phase names when drafting, but the user can edit the
+// card before saving, so match them again here. Clearing the Project field
+// on the card saves the task without a project (and so without a phase).
+async function resolveProjectAndPhase(businessSpaceId, projectName, phase) {
+  const wanted = (projectName || '').trim().toLowerCase()
+  if (!wanted) return { project_id: null, phase: null }
+  const [{ data: projects }, { data: biz }] = await Promise.all([
+    supabase.from('projects').select('id, title').eq('business_space_id', businessSpaceId),
+    supabase.from('business_spaces').select('project_phases').eq('id', businessSpaceId).maybeSingle(),
+  ])
+  const list = (projects || []).filter(p => p.title)
+  const exact = list.filter(p => p.title.toLowerCase() === wanted)
+  const matches = exact.length ? exact : list.filter(p => p.title.toLowerCase().includes(wanted))
+  if (matches.length !== 1) {
+    throw new Error(matches.length ? `More than one project matches "${projectName}" — use its full name.` : `No project called "${projectName}".`)
+  }
+  const wantedPhase = (phase || '').trim().toLowerCase()
+  if (!wantedPhase) return { project_id: matches[0].id, phase: null }
+  const phases = Array.isArray(biz?.project_phases) ? biz.project_phases : []
+  const matchedPhase = phases.find(p => p.toLowerCase() === wantedPhase)
+  if (!matchedPhase) throw new Error(`"${phase}" isn't one of your project phases (Settings → Project phases).`)
+  return { project_id: matches[0].id, phase: matchedPhase }
+}
+
 // Saves the Quick Add drafts the user confirmed (Orbi's draft_quick_add
 // cards) into `businessSpaceId`. Throws on the first failure. Returns a
 // short plain-text list of what was added, which goes back to Orbi so it
 // can confirm to the user.
 export async function saveQuickAddItems(items, { businessSpaceId, userId }) {
   const added = []
+  // Check every task's project/phase up front so a bad name fails before
+  // anything is saved (no half-saved batch to retry and duplicate).
+  const taskLinks = new Map()
+  for (const item of items) {
+    if (item.type === 'task') taskLinks.set(item, await resolveProjectAndPhase(businessSpaceId, item.fields.project_name, item.fields.phase))
+  }
   const clientItems = items.filter(i => i.type === 'client')
   const others = items.filter(i => i.type !== 'client')
 
@@ -41,13 +71,17 @@ export async function saveQuickAddItems(items, { businessSpaceId, userId }) {
     added.push(`client "${client.name}"`)
   }
 
-  for (const { type, fields } of others) {
+  for (const item of others) {
+    const { type, fields } = item
     let error = null
     if (type === 'task') {
-      const { client_name, ...taskFields } = fields
+      const { client_name, project_name: _PROJECT, phase: _PHASE, start_date, due_date, ...taskFields } = fields
       const client_id = client_name ? nameToClientId[client_name.toLowerCase()] || null : null
+      const { project_id, phase: matchedPhase } = taskLinks.get(item)
       ;({ error } = await supabase.from('tasks').insert({
-        ...taskFields, client_id, business_space_id: businessSpaceId, status: 'todo',
+        ...taskFields, client_id, project_id, phase: matchedPhase,
+        start_date: start_date || null, due_date: due_date || null,
+        business_space_id: businessSpaceId, status: 'todo',
       }))
     } else if (type === 'business_event') {
       ;({ error } = await supabase.from('business_events').insert({

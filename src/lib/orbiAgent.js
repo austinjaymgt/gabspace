@@ -5,9 +5,16 @@ import { supabase } from '../supabaseClient'
 // response returned it — the server owns its shape, the UI only reads it.
 // Pass `approval` ({ approved, result? }) to answer pending drafts/actions.
 // Resolves { messages, reply, pending? }; throws with a readable message.
+function localToday() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 export async function sendOrbiTurn(messages, approval) {
   const { data, error } = await supabase.functions.invoke('orbi-agent', {
-    body: approval ? { messages, approval } : { messages },
+    // The user's local date, so "today" / "tomorrow" don't drift a day in
+    // the evening (the server only knows UTC).
+    body: approval ? { messages, approval, today: localToday() } : { messages, today: localToday() },
   })
   if (error) {
     let message = "Orbi couldn't answer just now — try again."
