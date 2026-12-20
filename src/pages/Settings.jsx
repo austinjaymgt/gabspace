@@ -9,6 +9,7 @@ import PasswordRequirements, { unmetPasswordRequirement } from '../components/Pa
 import { DirectoryListingSettings, TagAlertsSettings } from '../components/community/CommunitySettings'
 import ConnectedApps from '../components/ConnectedApps'
 import { apiUrl } from '../lib/native'
+import ProjectPhasesSettings from '../components/ProjectPhasesSettings'
 
 function SectionCard({ title, subtitle, titleColor, borderColor, defaultOpen = false, children }) {
   const [open, setOpen] = useState(defaultOpen)
@@ -526,6 +527,13 @@ export default function Settings({ session, businessSpaceId, userRole, onBusines
               </div>
             )}
           </div>
+        </SectionCard>
+      )}
+
+      {/* ── Project phases ── */}
+      {isOwnerOrAdmin && modules.clientManagement && (
+        <SectionCard title="Project phases" subtitle="The phases tasks can be mapped to inside your projects">
+          <ProjectPhasesSettings businessSpaceId={businessSpaceId} />
         </SectionCard>
       )}
 

@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../supabaseClient'
 import { theme as t, taskStatusConfig as statusConfig } from '../theme'
 import { formatDate } from '../utils/dates'
-import Modal from '../components/Modal'
+import TaskFormModal from '../components/TaskFormModal'
+import { loadProjectPhases } from '../utils/projectPhases'
 import { getModules } from '../utils/businessModules'
 
 const sortOptions = [
@@ -40,23 +41,13 @@ export default function Tasks({ businessSpaceId }) {
   const projectsOn = getModules(businessSpaceId).clientManagement
   const [tasks, setTasks] = useState([])
   const [projects, setProjects] = useState([])
-  const [editingId, setEditingId] = useState(null)
+  const [editingTask, setEditingTask] = useState(null)
+  const [phases, setPhases] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [filter, setFilter] = useState('all')
   const [sortBy, setSortBy] = useState('default')
   const [showCompleted, setShowCompleted] = useState(false)
-  const [form, setForm] = useState({
-    title: '',
-    project_id: '',
-    status: 'todo',
-    start_date: '',
-    due_date: '',
-    assigned_to: '',
-  })
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState(null)
-
   async function fetchTasks() {
     setLoading(true)
     const { data, error } = await supabase
@@ -80,67 +71,23 @@ export default function Tasks({ businessSpaceId }) {
     queueMicrotask(() => {
       fetchTasks()
       fetchProjects()
+      loadProjectPhases(businessSpaceId).then(setPhases)
     })
   }, [businessSpaceId])
 
   function openCreate() {
-    setEditingId(null)
-    setForm({ title: '', project_id: '', status: 'todo', start_date: '', due_date: '', assigned_to: '' })
-    setError(null)
+    setEditingTask(null)
     setShowForm(true)
   }
 
   function openEdit(task) {
-    setEditingId(task.id)
-    setForm({
-      title: task.title || '',
-      project_id: task.project_id || '',
-      status: task.status || 'todo',
-      start_date: task.start_date ? task.start_date.slice(0, 10) : '',
-      due_date: task.due_date ? task.due_date.slice(0, 10) : '',
-      assigned_to: task.assigned_to || '',
-    })
-    setError(null)
+    setEditingTask(task)
     setShowForm(true)
   }
 
   function closeForm() {
     setShowForm(false)
-    setEditingId(null)
-    setForm({ title: '', project_id: '', status: 'todo', start_date: '', due_date: '', assigned_to: '' })
-    setError(null)
-  }
-
-  async function handleSave() {
-    setSaving(true)
-    setError(null)
-
-    if (!businessSpaceId) {
-      setError('Workspace not loaded yet. Please try again.')
-      setSaving(false)
-      return
-    }
-
-    const payload = {
-      title: form.title,
-      business_space_id: businessSpaceId,
-      project_id: form.project_id || null,
-      status: form.status,
-      start_date: form.start_date || null,
-      due_date: form.due_date || null,
-      assigned_to: form.assigned_to || null,
-    }
-
-    const { error } = editingId
-      ? await supabase.from('tasks').update(payload).eq('id', editingId)
-      : await supabase.from('tasks').insert(payload)
-
-    if (error) setError(error.message)
-    else {
-      closeForm()
-      fetchTasks()
-    }
-    setSaving(false)
+    setEditingTask(null)
   }
 
   async function toggleStatus(task) {
@@ -196,7 +143,7 @@ export default function Tasks({ businessSpaceId }) {
           </div>
           <div style={styles.taskMeta}>
             {task.projects && (
-              <span style={styles.metaTag}>📋 {task.projects.title}</span>
+              <span style={styles.metaTag}>📋 {task.projects.title}{task.phase ? ` · ${task.phase}` : ''}</span>
             )}
             {task.start_date && (
               <span style={styles.metaTag}>🗓 Starts {formatDate(task.start_date, { year: 'numeric', month: 'numeric', day: 'numeric' })}</span>
@@ -295,91 +242,15 @@ export default function Tasks({ businessSpaceId }) {
         </select>
       </div>
 
-      <Modal isOpen={showForm} onClose={closeForm} title={editingId ? 'Edit task' : 'New task'} size="lg">
-        <div>
-          {error && <div style={styles.error}>{error}</div>}
-          <div className="m-grid-1" style={styles.formGrid}>
-            <div style={{ ...styles.field, gridColumn: 'span 2' }}>
-              <label style={styles.label}>Task title *</label>
-              <input
-                style={styles.input}
-                placeholder="e.g. Send client proofs"
-                value={form.title}
-                onChange={e => setForm({ ...form, title: e.target.value })}
-              />
-            </div>
-            {projectsOn && (
-            <div style={styles.field}>
-              <label style={styles.label}>Project</label>
-              <select
-                style={styles.input}
-                value={form.project_id}
-                onChange={e => setForm({ ...form, project_id: e.target.value })}
-              >
-                <option value="">No project</option>
-                {projects.map(p => (
-                  <option key={p.id} value={p.id}>{p.title}</option>
-                ))}
-              </select>
-            </div>
-            )}
-            <div style={styles.field}>
-              <label style={styles.label}>Status</label>
-              <select
-                style={styles.input}
-                value={form.status}
-                onChange={e => setForm({ ...form, status: e.target.value })}
-              >
-                <option value="todo">To do</option>
-                <option value="in-progress">In progress</option>
-                <option value="done">Done</option>
-              </select>
-            </div>
-            <div style={styles.field}>
-              <label style={styles.label}>Start date</label>
-              <input
-                style={styles.input}
-                type="date"
-                value={form.start_date}
-                onChange={e => setForm({ ...form, start_date: e.target.value })}
-              />
-            </div>
-            <div style={styles.field}>
-              <label style={styles.label}>Due date</label>
-              <input
-                style={styles.input}
-                type="date"
-                value={form.due_date}
-                onChange={e => setForm({ ...form, due_date: e.target.value })}
-              />
-            </div>
-            <div style={{ ...styles.field, gridColumn: 'span 2' }}>
-              <label style={styles.label}>Assigned to</label>
-              <input
-                style={styles.input}
-                placeholder="Name or email"
-                value={form.assigned_to}
-                onChange={e => setForm({ ...form, assigned_to: e.target.value })}
-              />
-            </div>
-          </div>
-          <div style={styles.formActions}>
-            <button
-              onClick={closeForm}
-              style={styles.cancelBtn}
-            >
-              Cancel
-            </button>
-            <button
-              onClick={handleSave}
-              style={styles.saveBtn}
-              disabled={saving || !form.title}
-            >
-              {saving ? 'Saving...' : editingId ? 'Save changes' : 'Save task'}
-            </button>
-          </div>
-        </div>
-      </Modal>
+      <TaskFormModal
+        isOpen={showForm}
+        onClose={closeForm}
+        task={editingTask}
+        businessSpaceId={businessSpaceId}
+        projects={projectsOn ? projects : undefined}
+        phases={phases}
+        onSaved={() => fetchTasks()}
+      />
 
       {loading ? (
         <div style={styles.empty}>Loading tasks...</div>

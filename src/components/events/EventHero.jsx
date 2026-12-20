@@ -17,7 +17,7 @@ function formatDateRange(start, end) {
   return `${startShort} → ${formatDate(end)}`
 }
 
-export default function EventHero({ data, statusColor }) {
+export default function EventHero({ data, statusColor, statusSlot }) {
   const es = statusColor || { bg: t.colors.primaryLight, color: t.colors.primary }
 
   // Support both event_date (migrated events) and start_date (projects)
@@ -50,9 +50,11 @@ export default function EventHero({ data, statusColor }) {
               )}
             </div>
           </div>
-          <div style={{ padding: '6px 14px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', backgroundColor: es.bg, color: es.color, textTransform: 'capitalize', whiteSpace: 'nowrap' }}>
-            {(data.status || '').replace(/_/g, ' ').replace(/-/g, ' ')}
-          </div>
+          {statusSlot || (
+            <div style={{ padding: '6px 14px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', backgroundColor: es.bg, color: es.color, textTransform: 'capitalize', whiteSpace: 'nowrap' }}>
+              {(data.status || '').replace(/_/g, ' ').replace(/-/g, ' ')}
+            </div>
+          )}
         </div>
         {metaItems.length > 0 && (
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>

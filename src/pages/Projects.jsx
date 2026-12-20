@@ -10,6 +10,8 @@ import Milestones from '../components/Milestones'
 import { useIsMobile } from '../hooks/useMediaQuery'
 import { ProjectIconBadge, ProjectIconPicker } from '../components/ProjectIcon'
 import Modal from '../components/Modal'
+import TaskFormModal from '../components/TaskFormModal'
+import { loadProjectPhases } from '../utils/projectPhases'
 
 // ── Constants ──────────────────────────────────────────────────────────────
 
@@ -29,6 +31,7 @@ const PROJECT_STATUS_CARDS = [
 ]
 
 const STATUS_STEPS = ['planning', 'active', 'on-hold', 'completed', 'cancelled']
+const STATUS_LABELS = { planning: 'Planning', active: 'In Progress', 'on-hold': 'On hold', completed: 'Completed', cancelled: 'Cancelled' }
 
 // ── Shared helpers ─────────────────────────────────────────────────────────
 
@@ -526,6 +529,10 @@ function ProjectDetail({ record, onBack, onDelete, clients, businessSpaceId }) {
   const [uploading, setUploading] = useState(false)
   const [newTaskTitle, setNewTaskTitle] = useState('')
   const [addingTask, setAddingTask] = useState(false)
+  const [newTaskPhase, setNewTaskPhase] = useState('')
+  const [phases, setPhases] = useState([])
+  const [taskModalOpen, setTaskModalOpen] = useState(false)
+  const [editingTask, setEditingTask] = useState(null)
   const [showBudgetForm, setShowBudgetForm] = useState(false)
   const [budgetForm, setBudgetForm] = useState({ category: '', projected_amount: '', actual_amount: '', notes: '' })
   const [editingBudgetItem, setEditingBudgetItem] = useState(null)
@@ -549,6 +556,7 @@ function ProjectDetail({ record, onBack, onDelete, clients, businessSpaceId }) {
       supabase.from('project_documents').select('*').eq('project_id', record.id).order('created_at', { ascending: false }),
     ])
     setTasks(tasksData || [])
+    loadProjectPhases(businessSpaceId).then(setPhases)
     setBudgetItems(budgetData || [])
     setDocuments(docsData || [])
   }
@@ -609,10 +617,21 @@ function ProjectDetail({ record, onBack, onDelete, clients, businessSpaceId }) {
   async function addTask() {
     if (!newTaskTitle.trim()) return
     setAddingTask(true)
-    const { data: newTask, error } = await supabase.from('tasks').insert({ title: newTaskTitle, project_id: record.id, business_space_id: businessSpaceId, status: 'todo' }).select().single()
+    const { data: newTask, error } = await supabase.from('tasks').insert({ title: newTaskTitle, project_id: record.id, business_space_id: businessSpaceId, status: 'todo', phase: newTaskPhase || null }).select().single()
     if (!error && newTask) setTasks(prev => [...prev, newTask])
     setNewTaskTitle('')
     setAddingTask(false)
+  }
+
+  function openTaskModal(task) {
+    setEditingTask(task)
+    setTaskModalOpen(true)
+  }
+
+  function handleTaskSaved(saved, isNew) {
+    // Moving a task to another project from here isn't possible (no project
+    // picker), so a saved task always belongs to this project.
+    setTasks(prev => isNew ? [...prev, saved] : prev.map(tk => tk.id === saved.id ? saved : tk))
   }
 
   async function deleteTask(id) {
@@ -703,8 +722,30 @@ function ProjectDetail({ record, onBack, onDelete, clients, businessSpaceId }) {
   const budget = parseFloat(data.budget) || 0
   const doneTasks = tasks.filter(tk => tk.status === 'done').length
 
+  // Group tasks by the business's project phases (in their defined order).
+  // Tasks whose phase was since removed in Settings keep their own group so
+  // nothing disappears; with no phases at all it's one flat, unlabeled list.
+  const taskGroups = (() => {
+    const orphanPhases = [...new Set(tasks.map(tk => tk.phase).filter(ph => ph && !phases.includes(ph)))]
+    if (phases.length === 0 && orphanPhases.length === 0) return [{ key: '__all', label: null, tasks }]
+    const groups = [...phases, ...orphanPhases].map(ph => ({ key: ph, label: ph, tasks: tasks.filter(tk => tk.phase === ph) }))
+    const unphased = tasks.filter(tk => !tk.phase)
+    if (unphased.length) groups.push({ key: '__none', label: 'No phase', muted: true, tasks: unphased })
+    return groups
+  })()
+
   return (
     <div style={{ padding: '32px', fontFamily: t.fonts.sans }}>
+
+      <TaskFormModal
+        isOpen={taskModalOpen}
+        onClose={() => { setTaskModalOpen(false); setEditingTask(null) }}
+        task={editingTask}
+        defaults={{ project_id: record.id, phase: newTaskPhase }}
+        businessSpaceId={businessSpaceId}
+        phases={phases}
+        onSaved={handleTaskSaved}
+      />
 
       {/* Top action bar */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
@@ -817,31 +858,31 @@ function ProjectDetail({ record, onBack, onDelete, clients, businessSpaceId }) {
       ) : (
         <>
           {/* Dark hero banner — all projects */}
-          <EventHero data={data} statusColor={sc} />
-
-          {/* Status pipeline — always visible */}
-          <div style={{ backgroundColor: t.colors.bgCard, borderRadius: t.radius.lg, padding: '20px 24px', border: `1px solid ${t.colors.borderLight}`, marginBottom: '20px' }}>
-            <div style={{ fontSize: t.fontSizes.xs, color: t.colors.textTertiary, fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '10px' }}>Status</div>
-            <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
-              {STATUS_STEPS.map(step => {
-                const stepColor = STATUS_COLORS[step] || {}
-                const isActive = data.status === step
-                return (
-                  <button key={step} onClick={() => updateStatus(step)} style={{
-                    flex: 1, minWidth: '80px', padding: '8px 4px', borderRadius: t.radius.full,
-                    border: `1px solid ${isActive ? stepColor.border : t.colors.borderLight}`,
-                    backgroundColor: isActive ? stepColor.bg : t.colors.bgCard,
-                    color: isActive ? stepColor.color : t.colors.textTertiary,
-                    fontSize: t.fontSizes.xs, fontWeight: isActive ? '700' : '400',
-                    cursor: 'pointer', fontFamily: t.fonts.sans, transition: 'all 0.15s',
-                    textTransform: 'capitalize',
-                  }}>
-                    {step === 'active' ? 'In Progress' : step.replace(/-/g, ' ')}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
+          <EventHero
+            data={data}
+            statusColor={sc}
+            statusSlot={
+              <select
+                value={data.status || 'planning'}
+                onChange={e => updateStatus(e.target.value)}
+                className="status-select"
+                title="Change project status"
+                aria-label="Project status"
+                style={{
+                  ...styles.statusSelect,
+                  '--status-bg': sc.bg,
+                  '--status-color': sc.color,
+                  padding: '6px 30px 6px 14px',
+                  fontSize: '12px',
+                  fontWeight: '700',
+                  flexShrink: 0,
+                  backgroundPosition: 'right 12px center',
+                }}
+              >
+                {STATUS_STEPS.map(step => <option key={step} value={step}>{STATUS_LABELS[step]}</option>)}
+              </select>
+            }
+          />
 
           {/* Tab bar */}
           <div style={{ display: 'flex', gap: '4px', marginBottom: '24px', backgroundColor: t.colors.bgCard, borderRadius: t.radius.full, padding: '6px', border: `1px solid ${t.colors.borderLight}` }}>
@@ -1036,32 +1077,73 @@ function ProjectDetail({ record, onBack, onDelete, clients, businessSpaceId }) {
                           <div style={{ height: '100%', width: `${(doneTasks / tasks.length) * 100}%`, backgroundColor: t.colors.primary, borderRadius: '2px', transition: 'width 0.3s' }} />
                         </div>
                       )}
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '12px' }}>
-                        {tasks.map(task => {
-                          const sc = taskStatusConfig[task.status] || taskStatusConfig.todo
-                          return (
-                            <div key={task.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 10px', backgroundColor: t.colors.bg, borderRadius: t.radius.md }}>
-                              <span style={{ flex: 1, fontSize: t.fontSizes.base, color: task.status === 'done' ? t.colors.textTertiary : t.colors.textPrimary, textDecoration: task.status === 'done' ? 'line-through' : 'none' }}>{task.title}</span>
-                              {task.due_date && <span style={{ fontSize: t.fontSizes.xs, color: t.colors.textTertiary }}>{formatDate(task.due_date, { month: 'short', day: 'numeric' })}</span>}
-                              <select
-                                value={task.status}
-                                onChange={e => updateTaskStatus(task, e.target.value)}
-                                className="status-select"
-                                style={{ ...styles.statusSelect, '--status-bg': sc.bg, '--status-color': sc.color }}
-                                title="Change status"
-                              >
-                                <option value="todo">To do</option>
-                                <option value="in-progress">In progress</option>
-                                <option value="done">Done</option>
-                              </select>
-                              <button onClick={() => deleteTask(task.id)} style={{ background: 'none', border: 'none', color: t.colors.textTertiary, cursor: 'pointer', fontSize: '12px' }}>✕</button>
+                      {taskGroups.map(group => (
+                        <div key={group.key} style={{ marginBottom: '12px' }}>
+                          {group.label && (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '4px 0 8px' }}>
+                              <span style={{ fontSize: t.fontSizes.xs, fontWeight: '700', color: group.muted ? t.colors.textTertiary : t.colors.primary, textTransform: 'uppercase', letterSpacing: '0.5px' }}>{group.label}</span>
+                              <span style={{ fontSize: t.fontSizes.xs, color: t.colors.textTertiary }}>
+                                {group.tasks.filter(tk => tk.status === 'done').length}/{group.tasks.length}
+                              </span>
+                              <div style={{ flex: 1, height: '1px', backgroundColor: t.colors.borderLight }} />
                             </div>
-                          )
-                        })}
-                      </div>
-                      <div style={{ display: 'flex', gap: '8px' }}>
-                        <input style={{ ...styles.input, flex: 1 }} placeholder="Add a task..." value={newTaskTitle} onChange={e => setNewTaskTitle(e.target.value)} onKeyDown={e => e.key === 'Enter' && addTask()} />
+                          )}
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                            {group.tasks.length === 0 && (
+                              <div style={{ fontSize: t.fontSizes.sm, color: t.colors.textTertiary, padding: '4px 10px' }}>No tasks in this phase yet</div>
+                            )}
+                            {group.tasks.map(task => {
+                              const tsc = taskStatusConfig[task.status] || taskStatusConfig.todo
+                              const isDone = task.status === 'done'
+                              const dateOpts = { month: 'short', day: 'numeric' }
+                              return (
+                                <div key={task.id} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 10px', backgroundColor: t.colors.bg, borderRadius: t.radius.md }}>
+                                  <button
+                                    onClick={() => updateTaskStatus(task, isDone ? 'todo' : 'done')}
+                                    title={isDone ? 'Mark as to do' : 'Mark as done'}
+                                    style={{ width: '20px', height: '20px', borderRadius: '6px', border: `1.5px solid ${isDone ? t.colors.success : t.colors.border}`, backgroundColor: isDone ? t.colors.success : t.colors.bgCard, cursor: 'pointer', flexShrink: 0, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                                  >
+                                    {isDone && <span style={{ color: '#fff', fontSize: '12px', fontWeight: '700', lineHeight: 1 }}>✓</span>}
+                                  </button>
+                                  <div style={{ flex: 1, minWidth: 0, cursor: 'pointer' }} onClick={() => openTaskModal(task)}>
+                                    <div style={{ fontSize: t.fontSizes.base, color: isDone ? t.colors.textTertiary : t.colors.textPrimary, textDecoration: isDone ? 'line-through' : 'none', wordBreak: 'break-word' }}>{task.title}</div>
+                                    {(task.start_date || task.due_date || task.assigned_to) && (
+                                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '2px', fontSize: t.fontSizes.xs, color: t.colors.textTertiary }}>
+                                        {task.start_date && <span>🗓 Starts {formatDate(task.start_date, dateOpts)}</span>}
+                                        {task.due_date && <span>🗓 Due {formatDate(task.due_date, dateOpts)}</span>}
+                                        {task.assigned_to && <span>👤 {task.assigned_to}</span>}
+                                      </div>
+                                    )}
+                                  </div>
+                                  <select
+                                    value={task.status}
+                                    onChange={e => updateTaskStatus(task, e.target.value)}
+                                    className="status-select"
+                                    style={{ ...styles.statusSelect, '--status-bg': tsc.bg, '--status-color': tsc.color }}
+                                    title="Change status"
+                                  >
+                                    <option value="todo">To do</option>
+                                    <option value="in-progress">In progress</option>
+                                    <option value="done">Done</option>
+                                  </select>
+                                  <button onClick={() => openTaskModal(task)} title="Edit task" style={{ background: 'none', border: 'none', color: t.colors.textTertiary, cursor: 'pointer', fontSize: '14px', padding: '2px 4px' }}>✎</button>
+                                  <button onClick={() => deleteTask(task.id)} title="Delete task" style={{ background: 'none', border: 'none', color: t.colors.textTertiary, cursor: 'pointer', fontSize: '12px', padding: '2px 4px' }}>✕</button>
+                                </div>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                        <input style={{ ...styles.input, flex: 1, minWidth: '160px' }} placeholder="Add a task..." value={newTaskTitle} onChange={e => setNewTaskTitle(e.target.value)} onKeyDown={e => e.key === 'Enter' && addTask()} />
+                        {phases.length > 0 && (
+                          <select style={{ ...styles.input, maxWidth: '180px' }} value={newTaskPhase} onChange={e => setNewTaskPhase(e.target.value)} title="Phase">
+                            <option value="">No phase</option>
+                            {phases.map(ph => <option key={ph} value={ph}>{ph}</option>)}
+                          </select>
+                        )}
                         <button onClick={addTask} disabled={addingTask || !newTaskTitle.trim()} style={styles.saveBtn}>Add</button>
+                        <button onClick={() => openTaskModal(null)} style={styles.cancelBtn} title="Add a task with dates and assignee">+ Details</button>
                       </div>
                     </div>
                   </div>
