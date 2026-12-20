@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useOpenTarget } from '../hooks/useOpenTarget'
 import { supabase } from '../supabaseClient'
 import { theme as t } from '../theme'
 import Modal from '../components/Modal'
@@ -123,7 +124,7 @@ function ViewRow({ label, children }) {
   )
 }
 
-export default function TeamGoals({ businessSpaceId, userRole }) {
+export default function TeamGoals({ businessSpaceId, userRole, openTarget }) {
   const [goals, setGoals] = useState([])
   const [loading, setLoading] = useState(true)
   const [activePeriod, setActivePeriod] = useState('all')
@@ -202,6 +203,13 @@ export default function TeamGoals({ businessSpaceId, userRole }) {
     setEditing(false)
     setShowNewForm(false)
   }
+
+  // Opened from an Orbi alert: clear the category filter so the goal is
+  // visible, then expand it (openGoal toggles, so skip if already open).
+  useOpenTarget(openTarget, goals, goal => {
+    setActiveCategory('all')
+    if (openGoalId !== goal.id) openGoal(goal)
+  })
 
   function startEditMode() {
     if (activeGoal) setDraft(draftFromGoal(activeGoal))

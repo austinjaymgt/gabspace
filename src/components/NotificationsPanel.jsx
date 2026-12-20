@@ -188,9 +188,9 @@ export default function NotificationsPanel({ businessSpaceId, isMobile = false, 
     // active, since Orbi's feed spans every business the user is in —
     // switch into it first so the target page shows the right record.
     if (action.business_space_id) await onSwitchBusinessSpace?.(action.business_space_id)
-    // Project and milestone alerts open that exact project; everything
-    // else lands on its page.
-    if (action.handler === 'projects' && action.target_id && onOpenRecord) onOpenRecord('projects', action.target_id)
+    // Alerts about one record open that record; summaries (the task
+    // count) just land on their page.
+    if (action.target_id && onOpenRecord) onOpenRecord(action.handler, action.target_id)
     else onNavigate?.(action.handler)
   }
 

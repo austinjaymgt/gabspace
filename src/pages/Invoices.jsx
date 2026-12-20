@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useOpenTarget } from '../hooks/useOpenTarget'
 import { supabase } from '../supabaseClient'
 import { theme as t } from '../theme'
 import { statusConfig, computeDisplayStatus } from '../utils/invoiceStatus'
@@ -124,7 +125,7 @@ const incomeInputStyle = { width: '100%', padding: '9px 12px', borderRadius: t.r
 const incomeLabelStyle = { fontSize: t.fontSizes.sm, fontWeight: '500', color: t.colors.textSecondary, display: 'block', marginBottom: '5px' }
 const incomeRowActionBtnStyle = (danger) => ({ background: 'none', border: `1px solid ${t.colors.border}`, borderRadius: t.radius.full, padding: '4px 8px', fontSize: t.fontSizes.xs, color: danger ? t.colors.danger : t.colors.textSecondary, cursor: 'pointer', fontFamily: t.fonts.sans, whiteSpace: 'nowrap' })
 
-export default function Invoices({ businessSpaceId }) {
+export default function Invoices({ businessSpaceId, openTarget }) {
   // ── Unified list (invoices + additional income + recurring rules) ──
   const [year, setYear] = useState(CURRENT_YEAR)
   const [dateFilterPreset, setDateFilterPreset] = useState('all')
@@ -181,6 +182,8 @@ export default function Invoices({ businessSpaceId }) {
   })
   const [ruleSaving, setRuleSaving] = useState(false)
   const [ruleError, setRuleError] = useState(null)
+
+  useOpenTarget(openTarget, invoices, setSelectedInvoice)
 
   async function fetchInvoices() {
     setLoading(true)

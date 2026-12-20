@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { supabase } from '../supabaseClient'
 import { theme as t, taskStatusConfig } from '../theme'
 import { formatDate } from '../utils/dates'
@@ -8,6 +8,7 @@ import Staffing from '../components/events/Staffing'
 import ConceptForm from '../components/events/ConceptForm'
 import Milestones from '../components/Milestones'
 import { useIsMobile } from '../hooks/useMediaQuery'
+import { useOpenTarget } from '../hooks/useOpenTarget'
 import { ProjectIconBadge, ProjectIconPicker } from '../components/ProjectIcon'
 import Modal from '../components/Modal'
 import TaskFormModal from '../components/TaskFormModal'
@@ -144,17 +145,8 @@ export default function Projects({ businessSpaceId, openTarget }) {
     budget: '', description: '', icon: '',
   })
 
-  // Opened from elsewhere on one project (an Orbi alert): select it once
-  // it's loaded. Each request carries a nonce so "Back to projects" doesn't
-  // reopen it, while clicking the same alert again does.
-  const handledTargetRef = useRef(null)
-  useEffect(() => {
-    if (!openTarget || handledTargetRef.current === openTarget.nonce) return
-    const match = records.find(r => r.id === openTarget.id)
-    if (!match) return
-    handledTargetRef.current = openTarget.nonce
-    queueMicrotask(() => setSelectedRecord(match))
-  }, [openTarget, records])
+  // Opened from elsewhere on one project (an Orbi alert).
+  useOpenTarget(openTarget, records, setSelectedRecord)
 
   async function fetchRecords() {
     setLoading(true)

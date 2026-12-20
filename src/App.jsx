@@ -462,7 +462,7 @@ const WELCOME_SPLASH_MS = 2600
     setRecordTarget(prev => ({ page, id, nonce: prev.nonce + 1 }))
     setCurrentPage(page)
   }
-  const projectTarget = recordTarget.page === 'projects' && currentPage === 'projects' && recordTarget.id ? recordTarget : null
+  const targetFor = page => (recordTarget.page === page && currentPage === page && recordTarget.id ? recordTarget : null)
 
   function openCommunity(page, id = null) {
     setCommunityTarget({ page, id })
@@ -511,22 +511,22 @@ function renderPage() {
   return <Resources {...pageProps} />
 
       case 'projects':
-        return isStaff ? <Projects {...pageProps} openTarget={projectTarget} /> : <AccessDenied />
+        return isStaff ? <Projects {...pageProps} openTarget={targetFor('projects')} /> : <AccessDenied />
       case 'events':
-        return isStaff ? <Events {...pageProps} /> : <AccessDenied />
+        return isStaff ? <Events {...pageProps} openTarget={targetFor('events')} /> : <AccessDenied />
       case 'my-events':
         return <MyEvents {...pageProps} />
       case 'brainstorm':
       case 'spark':
         return isStaff ? <EventBrainstorm {...pageProps} /> : <AccessDenied />
       case 'business-events':
-        return isStaff ? <BusinessEvents {...pageProps} /> : <AccessDenied />
+        return isStaff ? <BusinessEvents {...pageProps} openTarget={targetFor('business-events')} /> : <AccessDenied />
 
       case 'tasks':
         return <Tasks {...pageProps} />
 
       case 'income':
-        return isOwnerOrAdmin ? <Invoices {...pageProps} /> : <AccessDenied />
+        return isOwnerOrAdmin ? <Invoices {...pageProps} openTarget={targetFor('income')} /> : <AccessDenied />
       case 'expenses':
         return isOwnerOrAdmin ? <Expenses {...pageProps} /> : <AccessDenied />
       case 'snapshot':
@@ -534,7 +534,7 @@ function renderPage() {
       case 'campaigns':
           return isStaff ? <CreativeStrategy {...pageProps} /> : <AccessDenied />
       case 'campaign-tracking':
-        return isStaff ? <ContentCalendar {...pageProps} /> : <AccessDenied />
+        return isStaff ? <ContentCalendar {...pageProps} openTarget={targetFor('campaign-tracking')} /> : <AccessDenied />
       case 'assets':
         return isStaff ? <Assets {...pageProps} /> : <AccessDenied />
 
@@ -542,7 +542,7 @@ function renderPage() {
         return isStaff ? <Vendors {...pageProps} /> : <AccessDenied />
 
       case 'team-goals':
-        return isStaff ? <TeamGoals {...pageProps} /> : <AccessDenied />
+        return isStaff ? <TeamGoals {...pageProps} openTarget={targetFor('team-goals')} /> : <AccessDenied />
 
       case 'team-members':
         return isOwnerOrAdmin ? <TeamMembers {...pageProps} onNavigate={setCurrentPage} /> : <AccessDenied />

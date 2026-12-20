@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
+import { useOpenTarget } from '../hooks/useOpenTarget'
 import { supabase } from '../supabaseClient'
 import { theme as t } from '../theme'
 import { formatDate } from '../utils/dates'
 import Modal from '../components/Modal'
 
 
-export default function ContentCalendar({ businessSpaceId }) {
+export default function ContentCalendar({ businessSpaceId, openTarget }) {
   const [items, setItems] = useState([])
   const [campaigns, setCampaigns] = useState([])
   const [projects, setProjects] = useState([])
@@ -27,6 +28,7 @@ export default function ContentCalendar({ businessSpaceId }) {
   const [error, setError] = useState(null)
   const [selectedItem, setSelectedItem] = useState(null)
   const [editMode, setEditMode] = useState(false)
+  useOpenTarget(openTarget, items, item => { setEditMode(false); setSelectedItem(item) })
   const [editForm, setEditForm] = useState({})
 
   const platforms = [

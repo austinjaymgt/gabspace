@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useOpenTarget } from '../hooks/useOpenTarget'
 import { supabase } from '../supabaseClient'
 import { theme as t } from '../theme'
 import { formatDate } from '../utils/dates'
@@ -27,11 +28,12 @@ const statusColors = {
   cancelled: { bg: '#FAF0F2', color: '#C06B7A' },
 }
 
-export default function BusinessEvents({ businessSpaceId }) {
+export default function BusinessEvents({ businessSpaceId, openTarget }) {
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState(null)
+  useOpenTarget(openTarget, events, setSelectedEvent)
   const [filterStatus, setFilterStatus] = useState('all')
   const [filterType] = useState('all')
   const [form, setForm] = useState({

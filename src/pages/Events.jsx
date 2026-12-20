@@ -1,14 +1,16 @@
 import { useState, useEffect } from 'react'
+import { useOpenTarget } from '../hooks/useOpenTarget'
 import { supabase } from '../supabaseClient'
 import { theme as t } from '../theme'
 import { formatDate } from '../utils/dates'
 
-export default function Events({ businessSpaceId }) {
+export default function Events({ businessSpaceId, openTarget }) {
   const [events, setEvents] = useState([])
   const [projects, setProjects] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState(null)
+  useOpenTarget(openTarget, events, setSelectedEvent)
   const [form, setForm] = useState({
     name: '',
     project_id: '',
